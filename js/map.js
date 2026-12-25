@@ -156,12 +156,10 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
       if (!points.length) return centerOn(center, zoom);
       if (points.length === 1) return centerOn(points[0], 14);
       const pad = getPadding();
-      return map.fitBounds(points, {
-        paddingTopLeft: [pad.left + 32, pad.top + 48],
-        paddingBottomRight: [pad.right + 32, pad.bottom + 24],
-        maxZoom: 14,
-        ...options(),
-      });
+      const bounds = L.latLngBounds(points);
+      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 128);
+      const best = map.getBoundsZoom(bounds, false, room);
+      return centerOn(bounds.getCenter(), Math.min(14, Math.max(user ? 9 : 10, best)));
     },
 
     setView({ lat, lng, z }) {

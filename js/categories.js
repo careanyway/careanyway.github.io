@@ -3,6 +3,7 @@
 //
 //   key          the exact value used for "category" in data/places.json
 //   label        shown on buttons and cards
+//   short        shorter label for cards
 //   color        marker color, also used for text in light mode (must be dark enough for white icons)
 //   colorDark    text color in dark mode
 //   shape        marker shape: 'drop', 'square', or 'hex' (so color is never the only clue)
@@ -13,6 +14,7 @@ export const CATEGORIES = [
   {
     key: 'free_or_low_cost_clinic',
     label: 'Free and low-cost clinics',
+    short: 'Free or low-cost clinic',
     color: '#0F766E',
     colorDark: '#5EEAD4',
     shape: 'drop',
@@ -22,6 +24,7 @@ export const CATEGORIES = [
   {
     key: 'donation_dropoff',
     label: 'Medical supply and medication donation sites',
+    short: 'Donation site',
     color: '#4338CA',
     colorDark: '#C7D2FE',
     shape: 'square',
@@ -34,6 +37,7 @@ export const CATEGORIES = [
 const UNKNOWN = {
   key: 'other',
   label: 'Other',
+  short: 'Other',
   color: '#475569',
   colorDark: '#CBD5E1',
   shape: 'hex',
