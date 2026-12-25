@@ -97,6 +97,11 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
     });
     marker.placeId = place.id;
     marker.on('click', () => onSelect(place.id));
+    marker.on('keydown', ({ originalEvent: key }) => { // Leaflet does not do this for custom icons
+      if (key.key !== 'Enter' && key.key !== ' ') return;
+      key.preventDefault();
+      onSelect(place.id);
+    });
     return marker;
   }
 
@@ -111,8 +116,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   const options = () => ({ animate: !calm });
 
   /** Centers a point in the part of the map that panels do not cover. */
-  function centerOn(latlng, z) {
-    const pad = getPadding();
+  function centerOn(latlng, z, pad = getPadding()) {
     const shift = L.point((pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2);
     map.setView(map.unproject(map.project(latlng, z).subtract(shift), z), z, options());
   }
@@ -156,10 +160,11 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
       if (!points.length) return centerOn(center, zoom);
       if (points.length === 1) return centerOn(points[0], 14);
       const pad = getPadding();
+      pad.top += 48; // pins stand above their point
       const bounds = L.latLngBounds(points);
-      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 128);
+      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 64);
       const best = map.getBoundsZoom(bounds, false, room);
-      return centerOn(bounds.getCenter(), Math.min(14, Math.max(user ? 9 : 10, best)));
+      return centerOn(bounds.getCenter(), Math.min(14, Math.max(10, best)), pad);
     },
 
     setView({ lat, lng, z }) {

@@ -242,6 +242,7 @@ main:focus { outline: none; }
   box-shadow: 0 -2px 6px rgb(15 23 42 / .06), 0 -8px 28px rgb(15 23 42 / .14);
   transition: height var(--slow) var(--ease);
 }
+.sheet.is-dragging { transition: none; }
 .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sheet-handle {
   position: relative;
@@ -280,7 +281,8 @@ main:focus { outline: none; }
 }
 
 @media (max-width: 639.98px) {
-  .results-head { position: relative; }
+  .results-head { position: relative; touch-action: none; user-select: none; }
+  [data-sheet="full"] :is(.near-me, .leaflet-bottom, .chips) { visibility: hidden; }
   .results-head .btn-compact { position: absolute; top: -8px; right: 16px; }
 }
 
@@ -378,6 +380,7 @@ main:focus { outline: none; }
 }
 .icon-btn:hover { background: var(--hover); color: var(--text); }
 .icon-btn:active { background: var(--border); }
+.icon-btn:disabled { background: none; color: var(--muted); opacity: .5; }
 
 .map-btn {
   position: absolute;
@@ -397,9 +400,15 @@ main:focus { outline: none; }
 }
 .map-btn .icon { color: var(--primary); }
 .map-btn:hover:not(:disabled) { background: var(--hover); }
+.map-btn:active:not(:disabled) { background: var(--border); }
+.map-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.map-btn[aria-pressed="true"]:hover { background: var(--primary-dark); }
+.map-btn[aria-pressed="true"] .icon { color: inherit; }
+.near-me[aria-busy] .icon { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .map-btn:disabled { color: var(--muted); }
 .map-btn:disabled .icon { color: var(--muted); }
-.near-me { left: 12px; bottom: calc(var(--sheet-h) + 12px); }
+.near-me { left: 12px; bottom: calc(var(--sheet-h) + 12px); transition: bottom var(--slow) var(--ease), background-color var(--fast) ease-out; }
 .panel-toggle { display: none; }
 
 @media (min-width: 640px) {
@@ -787,12 +796,27 @@ dialog::backdrop { background: var(--backdrop); }
 .dialog-body legend { font-size: var(--fs-base); }
 .dialog-foot { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
 
+.near-dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--r-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.near-dialog[open] { animation: rise var(--slow) var(--ease); }
+.near-dialog h2 { margin-bottom: 8px; font-size: var(--fs-lg); }
+.near-dialog p { color: var(--muted); }
+.dialog-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; margin-top: 24px; }
+
+.map-missing { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: var(--muted); text-align: center; }
+
 /* 14 Toast ----------------------------------------------------------------- */
 .toast {
-  position: fixed;
-  z-index: 1500;
+  position: absolute;
+  z-index: 40;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(var(--sheet-h) + 68px);
   width: max-content;
   max-width: min(420px, calc(100vw - 32px));
   padding: 12px 16px;
@@ -806,6 +830,11 @@ dialog::backdrop { background: var(--backdrop); }
   transition: opacity var(--slow) ease-out, transform var(--slow) var(--ease), visibility 0s var(--slow);
 }
 .toast.is-open { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+[data-sheet="full"] .toast { bottom: 24px; }
+@media (min-width: 640px) {
+  .toast, [data-sheet="full"] .toast { bottom: 32px; left: calc(50% + var(--panel-w) / 2); max-width: min(420px, calc(100% - var(--panel-w) - 32px)); }
+  .panel-collapsed .toast { left: 50%; }
+}
 @media (prefers-color-scheme: dark) { .toast { background: #E5E7EB; color: #0F172A; } }
 
 /* Motion preference -------------------------------------------------------- */
