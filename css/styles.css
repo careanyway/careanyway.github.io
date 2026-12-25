@@ -161,9 +161,9 @@ main:focus { outline: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px;
   height: 56px;
-  padding: 0 8px 0 16px;
+  padding: 0 4px 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -285,6 +285,9 @@ main:focus { outline: none; }
   .results-head { position: relative; touch-action: none; user-select: none; }
   [data-sheet="full"] :is(.near-me, .leaflet-bottom, .chips) { visibility: hidden; }
   .results-head .btn-compact { position: absolute; top: -8px; right: 16px; }
+  .no-data .results-count { display: none; }
+  .no-data .sheet-tagline { color: var(--text); font-size: var(--fs-base); font-weight: 600; }
+  .has-detail .chips { display: none; }
 }
 
 @media (min-width: 640px) {
@@ -737,6 +740,7 @@ main:focus { outline: none; }
   .detail-bar { padding-block: 8px; }
 }
 @media (min-width: 1024px) {
+  .has-detail #share-results { visibility: hidden; }
   .detail {
     position: absolute;
     z-index: 5;

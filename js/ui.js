@@ -92,10 +92,10 @@ const verifiedText = (p) =>
     ? `Last verified ${formatDate(p.verifiedOn)}${HOW[p.verified_by] ? ` ${HOW[p.verified_by]}` : ''}`
     : 'No verified date on file';
 
-function badge(place, withDate = true) {
+function badge(place, okText) {
   return place.isStale
     ? h('span', { class: 'badge badge-stale' }, icon('clock'), 'May be out of date. Please call first.')
-    : h('span', { class: 'badge badge-ok' }, icon('check'), withDate ? `Verified ${formatDate(place.verifiedOn)}` : 'Verified');
+    : h('span', { class: 'badge badge-ok' }, icon('check'), okText || `Verified ${formatDate(place.verifiedOn)}`);
 }
 
 const categoryPill = (c) =>
@@ -190,7 +190,7 @@ export function renderDetail(el, place, { miles, reportHref, onClose, onShare })
         h('h2', { id: 'detail-name', tabindex: '-1' }, place.name),
         address && h('p', { class: 'detail-address' }, address),
         miles != null && h('p', { class: 'detail-address' }, `${formatMiles(miles)} away in a straight line`),
-        h('div', { class: 'detail-verified' }, badge(place, false), h('span', {}, verifiedText(place)))),
+        h('div', { class: 'detail-verified' }, badge(place, verifiedText(place)), place.isStale && h('span', {}, verifiedText(place)))),
       h('div', { class: 'actions' },
         actionButton('phone', 'Call', phoneHref(place.phone), true),
         actionButton('route', 'Directions', directions),
@@ -202,7 +202,7 @@ export function renderDetail(el, place, { miles, reportHref, onClose, onShare })
       section('Cost', paragraph(place.cost_info)),
       section('Languages', paragraph(place.languages.join(', '))),
       section('Walk-ins and appointments', paragraph(WALK_INS[place.walk_ins]), paragraph(APPOINTMENT[place.appointment_required])),
-      section('Phone', paragraph(place.phone)),
+      section('Phone', place.phone && h('p', {}, phoneHref(place.phone) ? h('a', { href: phoneHref(place.phone) }, place.phone) : place.phone)),
       section('Notes', paragraph(place.notes)),
       h('div', { class: 'detail-foot' },
         place.source_url && h('a', { href: place.source_url, target: '_blank', rel: 'noopener' },
