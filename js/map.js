@@ -1,9 +1,10 @@
 // Everything that touches Leaflet. If Leaflet did not load, createMap returns null
 // and the rest of the site keeps working as a list.
 import { categoryFor } from './categories.js';
+import { number, t } from './i18n.js';
 
-// Chicago metro area. The map cannot be moved or zoomed out past this box.
-const METRO = [[41.35, -88.75], [42.4, -87.3]];
+// Holds every U.S. state and territory, from Palau to Puerto Rico, without the map repeating.
+const WORLD = [[-65, -185], [80, 185]];
 
 const SHAPES = {
   drop: 'M18 42S3 28.5 3 17.5a15 15 0 0 1 30 0C33 28.5 18 42 18 42z',
@@ -17,7 +18,7 @@ export const pinSvg = (category) => `
     <g class="pin-icon" transform="translate(9 8.5) scale(.75)">${category.icon}</g>
   </svg>`;
 
-export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
+export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPadding }) {
   const L = window.L;
   if (!L) return null;
 
@@ -25,7 +26,8 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   const map = L.map(el, {
     zoomControl: false,
     maxZoom: 19, // the cluster plugin needs this before the map pictures are added
-    maxBounds: METRO,
+    minZoom: 3,
+    maxBounds: WORLD,
     maxBoundsViscosity: 1,
     zoomAnimation: !calm,
     fadeAnimation: !calm,
@@ -34,21 +36,16 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   }).setView(center, zoom);
 
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', 'Interactive map. Every place on it is also in the list.');
+  el.setAttribute('aria-label', t('Interactive map. Every place on it is also in the list.'));
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.control.zoom({ position: 'bottomright', zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out') }).addTo(map);
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     referrerPolicy: 'strict-origin-when-cross-origin', // OpenStreetMap asks sites to identify themselves
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
 
-  const limitZoomOut = () => map.setMinZoom(map.getBoundsZoom(METRO));
-  limitZoomOut();
-  new ResizeObserver(() => {
-    map.invalidateSize({ animate: false });
-    limitZoomOut();
-  }).observe(el);
+  new ResizeObserver(() => map.invalidateSize({ animate: false })).observe(el);
 
   // A divIcon whose element has an accessible name.
   const LabelledIcon = L.DivIcon.extend({
@@ -68,8 +65,8 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
     const children = cluster.getAllChildMarkers();
     const holdsSelected = children.some((m) => m.placeId === selectedId);
     return new LabelledIcon({
-      html: `<span>${children.length}</span>`,
-      label: `${children.length} places here. Zoom in to see them.`,
+      html: `<span>${number(children.length)}</span>`,
+      label: t('{n} places here. Zoom in to see them.', { n: number(children.length) }),
       className: `cluster${holdsSelected ? ' is-selected' : ''}`,
       iconSize: [44, 44],
     });
@@ -78,7 +75,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   const group = L.markerClusterGroup
     ? L.markerClusterGroup({
         iconCreateFunction: clusterIcon,
-        maxClusterRadius: (z) => (z >= 15 ? 16 : 48),
+        maxClusterRadius: (z) => (z >= 15 ? 24 : z < 7 ? 64 : 84), // wide enough that circles and pins rarely overlap
         showCoverageOnHover: false,
         animate: !calm,
       })
@@ -123,12 +120,24 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
     map.setView(map.unproject(map.project(latlng, z).subtract(shift), z), z, options());
   }
 
+  /** The middle of the part of the map that panels do not cover. */
+  function visibleCenter() {
+    const pad = getPadding();
+    const shift = L.point((pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2);
+    const { lat, lng } = map.unproject(map.project(map.getCenter()).add(shift));
+    return [lat, lng];
+  }
+
   map.on('moveend', () => {
     const c = map.getCenter();
     onMove({ lat: +c.lat.toFixed(4), lng: +c.lng.toFixed(4), z: map.getZoom() });
   });
 
+  map.on('dragend', () => onDrag({ center: visibleCenter(), zoom: map.getZoom() }));
+
   return {
+    visibleCenter,
+
     /** Call once the first view is set, so map pictures load for one place and not two. */
     showTiles() {
       tiles.addTo(map);
@@ -151,28 +160,31 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
       }
     },
 
-    select(place) {
+    /** `zoom` is the closest-in the map should at least be. `move: false` leaves the map where it is. */
+    select(place, { zoom: least = 0, move = true } = {}) {
       markSelected(selectedId, false);
       selectedId = place ? place.id : null;
       markSelected(selectedId, true);
       group.refreshClusters?.();
-      if (!place || !markers.has(place.id)) return;
+      if (!place || !move || !markers.has(place.id)) return;
       const alone = !group.getVisibleParent || group.getVisibleParent(markers.get(place.id)) === markers.get(place.id);
-      centerOn([place.lat, place.lng], alone ? map.getZoom() : Math.max(map.getZoom(), 15));
+      centerOn([place.lat, place.lng], Math.max(map.getZoom(), alone ? least : 15));
     },
 
-    fit(places, user) {
+    /** Shows these places, and one extra point if there is one, without zooming out past `widest`. */
+    fit(places, extra, widest = 3) {
       const points = places.filter((p) => p.onMap).map((p) => [p.lat, p.lng]);
-      if (user && L.latLngBounds(METRO).contains(user)) points.push(user);
+      if (extra) points.push(extra);
       if (!points.length) return centerOn(center, zoom);
       if (points.length === 1) return centerOn(points[0], 14);
       const pad = getPadding();
-      pad.top += 48; // pins stand above their point
-      if (pad.bottom) pad.left += 48; // phones: keep clear of the Near me button
+      const crowded = pad.bottom > 0 && widest === 3; // a whole state on a phone: use the space around the buttons too
+      pad.top += crowded ? -60 : 48; // pins stand above their point
+      if (pad.bottom && !crowded) pad.left += 48; // phones: keep clear of the Near me button
       const bounds = L.latLngBounds(points);
-      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 64);
+      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 20);
       const best = map.getBoundsZoom(bounds, false, room);
-      return centerOn(bounds.getCenter(), Math.min(14, Math.max(10, best)), pad);
+      return centerOn(bounds.getCenter(), Math.min(14, Math.max(widest, best)), pad);
     },
 
     setView({ lat, lng, z }) {

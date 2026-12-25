@@ -5,7 +5,11 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 ## Before you start
 
 - [ ] Open `js/app.js` and fill in `authorName`, `contactEmail`, and `suggestFormUrl`.
+- [ ] Choose a name that fits the whole country, and change it (see "Set up your details" in the README).
 - [ ] Open `about.html` and make sure every sentence is true for you.
+- [ ] Run `node scripts/update-national-data.mjs` so the official list is fresh on launch day.
+- [ ] Pick 10 places from the official list in different states and call them. Are the phone numbers right?
+- [ ] Ask a fluent speaker to check each file in `data/lang/`. Take out any language nobody can check.
 
 ## 1. Collect and verify 20 to 30 real places
 
@@ -14,6 +18,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 - [ ] Log every check in `data/verification-log.csv`.
 - [ ] Add each place to `data/places.json`.
 - [ ] Run `node scripts/validate-data.js` and fix every error.
+- [ ] In `about.html`, change "for now every place comes from the official list".
 
 ## 2. Test with 5 real people on their phones
 
@@ -55,6 +60,8 @@ Write these down once a month.
 - [ ] Check every listing again at least every 90 days.
 - [ ] Update `last_verified` and `verified_by`, and add a row to the log each time.
 - [ ] Set a calendar reminder now.
+
+- [ ] Update the official list once a month.
 
 ## 9. Write a one-page case study
 

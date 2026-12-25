@@ -7,8 +7,25 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const file = path.resolve(process.argv[2] || path.join(root, 'data', 'places.json'));
 
-// DuPage County plus a small margin, because part of Naperville is in Will County.
-const BOX = { south: 41.6, north: 42.05, west: -88.35, east: -87.85 };
+// A pin this far from the middle of its ZIP code is almost always a typing mistake.
+const MAX_MILES = 30;
+
+/** [lat, lng] of the middle of a ZIP code, or null when the Census map has no area for it (a PO box, for example). */
+function zipCenter(zip) {
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(root, 'data', 'us', 'zips', `${zip[0]}.json`), 'utf8'));
+    return list.find(([code]) => code === zip)?.slice(1) || null;
+  } catch {
+    return null;
+  }
+}
+
+function miles([lat1, lng1], [lat2, lng2]) {
+  const rad = Math.PI / 180;
+  const a = Math.sin((lat2 - lat1) * rad / 2) ** 2
+    + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lng2 - lng1) * rad / 2) ** 2;
+  return 3959 * 2 * Math.asin(Math.sqrt(a));
+}
 
 const REQUIRED = [
   'id', 'name', 'category', 'address', 'city', 'state', 'zip', 'lat', 'lng',
@@ -52,11 +69,17 @@ function checkPlace(place, categories) {
   if (!isBlank(place.category) && !category) {
     errors.push(`"category" is "${place.category}". Use one of: ${categories.map((c) => c.key).join(', ')}`);
   }
-  for (const [key, low, high] of [['lat', BOX.south, BOX.north], ['lng', BOX.west, BOX.east]]) {
-    const value = place[key];
-    if (isBlank(value)) continue;
-    if (typeof value !== 'number') errors.push(`"${key}" must be a number without quotes`);
-    else if (value < low || value > high) errors.push(`"${key}" is ${value}, which is outside the DuPage County area (${low} to ${high})`);
+  const zipOk = /^\d{5}$/.test(place.zip);
+  if (!isBlank(place.zip) && !zipOk) errors.push(`"zip" is "${place.zip}". Write it as five digits in quotes, like "60540"`);
+  for (const [key, limit] of [['lat', 90], ['lng', 180]]) {
+    if (isBlank(place[key])) continue;
+    if (typeof place[key] !== 'number') errors.push(`"${key}" must be a number without quotes`);
+    else if (Math.abs(place[key]) > limit) errors.push(`"${key}" is ${place[key]}, which is not a real map position`);
+  }
+  const center = zipOk && typeof place.lat === 'number' && typeof place.lng === 'number' && zipCenter(place.zip);
+  const away = center ? miles(center, [place.lat, place.lng]) : 0;
+  if (away > MAX_MILES) {
+    errors.push(`"lat" and "lng" point to a spot ${Math.round(away)} miles from ZIP code ${place.zip}. Check them, and check that "lng" is negative`);
   }
   if (!isBlank(place.phone) && !/^\d{3}-\d{3}-\d{4}$/.test(place.phone)) {
     errors.push(`"phone" is "${place.phone}". Write it like 630-555-0100`);

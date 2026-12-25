@@ -9,6 +9,8 @@ export const emptyFilters = () => ({
   cost: new Set(),
   walkIns: false,
   recent: false,
+  longHours: false,
+  noSchools: false,
 });
 
 export const COST_LABELS = { free: 'Free', sliding: 'Sliding scale' };
@@ -22,7 +24,9 @@ const RULES = {
   language: (p, f) => anyOf(p.languages, f.language),
   cost: (p, f) => anyOf(p.cost, f.cost),
   walkIns: (p) => p.walk_ins === 'yes',
-  recent: (p) => !p.isStale,
+  recent: (p) => !p.official && !p.isStale,
+  longHours: (p) => p.hours_per_week >= 40,
+  noSchools: (p) => p.setting !== 'school',
 };
 
 const isActive = (value) => (value instanceof Set ? value.size > 0 : typeof value === 'string' ? value.trim() !== '' : value);
@@ -33,9 +37,7 @@ export function applyFilters(places, filters, except) {
   return places.filter((p) => active.every((key) => RULES[key](p, filters)));
 }
 
-export const hasFilters = (filters) => Object.keys(RULES).some((key) => isActive(filters[key]));
-
-/** How many choices are on under "More filters". Search and category have their own controls. */
+/** How many choices are on under "More filters". The others have their own controls. */
 export const extraFilterCount = (f) =>
   f.service.size + f.language.size + f.cost.size + Number(f.walkIns) + Number(f.recent);
 

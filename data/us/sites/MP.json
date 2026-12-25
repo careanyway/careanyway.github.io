@@ -1,0 +1,7 @@
+{"date":"2026-12-25","state":"MP","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["Kagman Community Health Center, Inc"],
+"sites":[
+["MP-H80-036875","Southern Isla Community Health","800-898","Afetnas","96950",15.12918,145.69583,"670-234-5242","https://islach.org",44,"",0,0],
+["MP-H80-022314","Kagman Isla Community Health","Kagman Rd","Chacha","96950",15.18107,145.76197,"670-256-5248","",24,"",0,0],
+["MP-H80-030784","Tinian Isla Community Health","520520 Canal Street","San Jose","96952",14.97236,145.63156,"670-433-4750","https://islach.org",24,"",0,0]
+]}

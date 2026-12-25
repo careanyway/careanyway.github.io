@@ -1,9 +1,13 @@
+import { loadLanguage } from './i18n.js';
+import { setUpSettings } from './settings.js';
+
 // SITE SETTINGS. This is the only place you need to edit to set up the site.
 export const CONFIG = {
   siteName: 'Naperville Health Access Map',
   authorName: '',            // Shown on the About page, for example 'First Last'
   contactEmail: '',          // Used by "Report a mistake"
   suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)
+  startPlace: 'Naperville, IL',  // The area shown first. mapCenter must be the same place.
   mapCenter: [41.7508, -88.1535],
   mapZoom: 11,
   staleAfterDays: 90,
@@ -41,6 +45,10 @@ function fillFromConfig() {
 }
 
 fillFromConfig();
+await loadLanguage();
+setUpSettings();
 if (document.getElementById('app')) {
   import('./main.js').then((main) => main.start(CONFIG, links));
+} else if (document.getElementById('states')) {
+  import('./states.js').then((page) => page.start());
 }

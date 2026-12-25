@@ -1,0 +1,8 @@
+{"date":"2026-12-25","state":"GU","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["Government of Guam- Department of Administration","Todu Guam Foundation, Limited"],
+"sites":[
+["GU-H80-003553","Northern Region Comm HLTH CTR","520 W Santa Monica Ave","Dededo","96929",13.52244,144.83406,"671-635-4422","http://www.dphss.guam.gov",44,"",0,0],
+["GU-H80-003258","Southern Region Comm Health CTR","162 Apman Dr","Inarajan","96915",13.2828,144.75435,"671-828-7501","http://www.dphss.guam.gov",40,"",0,0],
+["GU-H80-042589","Todu Guam Health & Wellness Center","125 Tun Jesus Crisostomo St","Tamuning","96913",13.4866,144.78038,"671-649-8638","https://toduguam.com",40,"",0,1],
+["GU-H80-041946","Temporary Site--Yigo Gym","Marine Corps Dr","Yigo","96929",13.54862,144.89348,"671-635-0006","",40,"",1,0]
+]}

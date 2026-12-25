@@ -1,0 +1,14 @@
+{"date":"2026-12-25","state":"PW","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["Palau Ministry of Health"],
+"sites":[
+["PW-H80-020915","Central Community Health Center II","KED, Airai","Airai","96940",7.3422,134.4761,"680-587-4804","",40,"",0,0],
+["PW-H80-008752","Central Community Health Center I","Meriang","Koror","96940",7.3422,134.4761,"680-488-4804","http://www.palauhealth.org",60,"",0,0],
+["PW-H80-005942","Harris Elementary School Clinic","Ngerchemai RD","Koror Palau","96940",7.3422,134.4761,"680-488-2420","",2,"school",1,0],
+["PW-H80-035125","Northern Community Health Center","Mengelang Ngerchelong State","Koror Palau","96939",7.346,134.4872,"680-855-1070","",40,"",0,0],
+["PW-H80-035124","Southern Community HLTH Center","Ngercholl Rd","Koror Palau","96939",7.346,134.4872,"680-345-1002","",40,"",0,0],
+["PW-H80-003633","Western Community Health Center","Ngermeskang Rd","Koror Palau","96940",7.3422,134.4761,"680-733-1077","",40,"",0,0],
+["PW-H80-007469","Palau High School Clinic","Medalaii Koror State","Medalaii Kororpalau","96939",7.346,134.4872,"680-488-4575","",40,"",1,0],
+["PW-H80-004644","Eastern Community Health Center","Melekeok","Palau","96940",7.3422,134.4761,"680-654-1077","",40,"",0,0],
+["PW-H80-004772","Kayangel Satellite Deipensary","Kayangel State","Palau","96940",7.3422,134.4761,"680-876-1010","",4,"",0,0],
+["PW-H80-000733","Koror Community Health Center (Outpatient Department)","PO BOX 6027","Palau","96940",7.3422,134.4761,"680-488-8513","",75,"",0,0]
+]}

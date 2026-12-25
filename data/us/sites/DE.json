@@ -1,0 +1,17 @@
+{"date":"2026-12-25","state":"DE","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["La Red Health Center, Inc.","Southbridge Medical Advisory Council, Inc.","Westside Family Healthcare Inc"],
+"sites":[
+["DE-H80-008566","Westside Family Healthcare - Bear / New Castle","404 Foxhunt Dr","Bear","19701",39.60784,-75.70929,"302-836-2864","http://www.westsidehealth.org",44,"",0,2],
+["DE-H80-027639","Henrietta Johnson Medical Center at Claymont","2722 Philadelphia Pike","Claymont","19703",39.79446,-75.46664,"302-655-6187","http://www.hjmc.org",40,"",0,1],
+["DE-H80-010446","Westside Family Healthcare - Dover","1020 Forrest Ave, Suite 1","Dover","19904",39.15851,-75.54396,"302-678-4622","http://www.westsidehealth.org",44,"",0,2],
+["DE-H80-011904","Westside Family Healthcare - Mobile Health Unit- No.1","120 Holly Oak Ln","Dover","19904",39.22002,-75.58147,"302-678-4622","http://www.westsidehealth.org",12,"mobile",0,2],
+["DE-H80-011289","La Red Health Center Main Campus","21444 Carmean Way","Georgetown","19947",38.69968,-75.40487,"302-855-1233","",52.5,"",0,0],
+["DE-H80-038894","LRHC Mobile Health Unit","21444 Carmean Way","Georgetown","19947",38.69968,-75.40487,"302-855-2020","",36,"mobile",0,0],
+["DE-H80-028248","Northern Sussex Community Health Center","21 W Clarke Ave","Milford","19963",38.90717,-75.43246,"302-855-1233","http://www.laredhealthcenter.org",40,"",0,0],
+["DE-H80-005541","Westside Family Healthcare - Newark","27 Marrows Rd","Newark","19713",39.66431,-75.72568,"302-455-0900","http://www.westsidehealth.org",44,"",0,2],
+["DE-H80-012897","Western Sussex Community Health Center","300 High St","Seaford","19973",38.64119,-75.61225,"302-855-1233","",47,"",0,0],
+["DE-H80-001099","Henrietta Johnson Medical Center","601 New Castle Ave","Wilmington","19801",39.7275,-75.54377,"302-655-6187","http://www.hjmc.org",50,"",0,1],
+["DE-H80-041360","Westside Family Healthcare - EastSide Charter School Based Health Center","3000 N Claymont St","Wilmington","19802",39.75166,-75.5228,"302-656-8292","",20,"school",1,2],
+["DE-H80-004557","Westside Family Healthcare - Northeast","908 E 16th St, Suite B","Wilmington","19802",39.74582,-75.53431,"302-575-1414","http://www.westsidehealth.org",44,"",0,2],
+["DE-H80-005405","Westside Family Healthcare - Wilmington","1802 W 4th St","Wilmington","19805",39.74823,-75.57104,"302-655-5822","http://www.westsidehealth.org",48,"",0,2]
+]}

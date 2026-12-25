@@ -1,0 +1,10 @@
+{"date":"2026-12-25","state":"VI","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["St Thomas East END Medical Center Corporation","Frederiksted Health Care Inc"],
+"sites":[
+["VI-H80-021861","Frederiksted Health Care, Inc. Mid Island Health Center","4100 Sion FarmCommercial CenterSuite 5 & 6Christiansted, St. Croix VI 00820","Christiansted","00820",17.74506,-64.70523,"340-772-0260","http://fhc-inc.net",71,"",0,1],
+["VI-H80-008711","FREDERIKSTED HEALTH CARE, INC. - Ingeborg Nesbitt","516 Strand St","Frederiksted","00840",17.71315,-64.88354,"340-772-0260","http://fhc-inc.net",58,"",0,1],
+["VI-H80-035329","Frederiksted Health Care, Inc. Mobile Health & Dental Van","516 Strand St","Frederiksted","00840",17.71315,-64.88354,"340-772-0260","http://www.fhc-inc.net",20,"mobile",0,1],
+["VI-H80-043035","6B La Grande Princesses","La Grande Princesse Dr","Sion Farm","00820",17.76153,-64.73461,"340-772-0260","http://www.frederiksted.healthcare",45,"",0,1],
+["VI-H80-013755","Frederiksted Health Care Inc. Northshore Health Center","La Grande Princesse Dr","Sion Farm","00820",17.76153,-64.73461,"340-718-1093","http://fhc-inc.net",51,"",0,1],
+["VI-H80-004260","St. Thomas East End Medical Center Corporation","Tutu Mall Dr","Tutu","00802",18.33828,-64.89086,"340-775-3700 ext. 2003","",40,"",0,0]
+]}

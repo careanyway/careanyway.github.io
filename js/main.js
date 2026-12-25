@@ -1,26 +1,35 @@
-// Runs the map page: loads the data, holds the current state, and keeps the list, map,
+// Runs the map page: works out which area to show, loads its places, and keeps the list, map,
 // filters, and web address in step with each other.
 import { CATEGORIES } from './categories.js';
 import { loadPlaces } from './data.js';
-import { applyFilters, choices, emptyFilters, extraFilterCount, hasFilters } from './filters.js';
+import { applyFilters, choices, emptyFilters, extraFilterCount } from './filters.js';
+import { formatDate, number, t, tn } from './i18n.js';
 import { createMap } from './map.js';
+import { loadNear, loadState, loadSummary, locate, setStaleDays } from './national.js';
 import { findMe, milesBetween } from './near.js';
 import { createSheet } from './sheet.js';
 import * as ui from './ui.js';
 import { readUrl, toUrl } from './url.js';
+import { createWhere } from './where.js';
 
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 639.98px)');
 const desktop = matchMedia('(min-width: 1024px)');
+const PAGE = 30; // cards added to the list at a time
+const CLOSEST = 12; // places the map zooms to around a city or ZIP code
 
 export function start(config, links) {
   let state = readUrl();
   let places = [];
+  let area = null; // { label, kind, point, radius, region, secret }
+  let distances = null;
+  let user = null; // [lat, lng] while "Near me" is on
+  let limit = PAGE;
   let ready = false;
   let openedFrom = 'list';
-  let user = null; // [lat, lng] while "Near me" is on
-  let distances = null;
+  const siteTitle = document.title;
 
+  setStaleDays(config.staleAfterDays);
   $('sample-banner').hidden = !state.sample;
 
   const sheet = createSheet({
@@ -32,9 +41,11 @@ export function start(config, links) {
   });
 
   // Web address ---------------------------------------------------------------
+  /** With "Near me", the area and map position would give away where the person is, so leave them out. */
+  const shareable = () => (area?.secret ? { ...state, near: '', view: null } : state);
+
   function saveUrl(push) {
-    // With "Near me" on, the map position would give away where the person is, so leave it out.
-    const url = toUrl(user ? { ...state, view: null } : state);
+    const url = toUrl(shareable());
     if (url === location.pathname + location.search) return;
     history[push ? 'pushState' : 'replaceState'](null, '', url);
   }
@@ -42,9 +53,9 @@ export function start(config, links) {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(location.href);
-      ui.toast('Link copied.');
+      ui.toast(t('Link copied.'));
     } catch {
-      ui.toast('We could not copy the link. You can copy it from the address bar.');
+      ui.toast(t('We could not copy the link. You can copy it from the address bar.'));
     }
   }
 
@@ -58,37 +69,104 @@ export function start(config, links) {
       state.view = view;
       saveUrl(false);
     },
+    onDrag: ({ center, zoom }) => {
+      $('search-here').hidden = !area?.point || zoom < 8 || milesBetween(center, area.point) < 5;
+    },
     getPadding: () => ({
-      top: phone.matches ? (state.place ? 64 : 116) : 0,
+      top: phone.matches ? (state.place || !$('chips').childElementCount ? 64 : 116) : 64,
       right: 0,
       bottom: phone.matches ? sheet.coveredHeight() + 48 : 0,
       left: desktop.matches && state.place ? 400 : 0,
     }),
   });
   if (!map) {
-    $('map').append(ui.h('p', { class: 'map-missing' }, 'The map could not load. You can still use the list.'));
+    $('map').append(ui.h('p', { class: 'map-missing' }, t('The map could not load. You can still use the list.')));
   }
 
   // Drawing -------------------------------------------------------------------
   const findPlace = (id) => places.find((p) => p.id === id);
-  const countText = (n) => `${n} ${n === 1 ? 'place' : 'places'}`;
+  function countText(n) {
+    if (!area) return tn('{n} places', n);
+    if (area.kind === 'me') return tn('{n} places near you', n);
+    if (area.kind === 'spot') return tn('{n} places in this part of the map', n);
+    if (area.region) return tn('{n} places in {area}', n, { area: area.label });
+    return tn('{n} places near {area}', n, { area: area.label });
+  }
+  function fromText(miles) {
+    if (area?.kind === 'me') return t('{miles} from you in a straight line', { miles });
+    if (area?.kind === 'spot') return t('{miles} from the middle of the map area in a straight line', { miles });
+    return t('{miles} from {area} in a straight line', { miles, area: area?.label });
+  }
+  function orderText() {
+    if (!area) return distances ? t('Closest first') : '';
+    if (area.region) return t('Sorted by city');
+    if (area.radius === null) return t('Nothing within 50 miles. These are the closest.');
+    return t('Within {n} miles, closest first', { n: area.radius });
+  }
   let shown = [];
+
+  function drawList() {
+    ui.renderList($('list'), shown.slice(0, limit), {
+      selectedId: state.place,
+      distances,
+      showKind: places.some((p) => p.category !== places[0].category || !p.official),
+      hrefFor: (id) => toUrl({ ...shareable(), place: id, view: null }),
+      onSelect: (id) => select(id, 'list'),
+    });
+    const left = shown.length - limit;
+    $('more').hidden = left <= 0;
+    $('more-text').textContent = t('Showing {n} of {total}', { n: number(Math.min(limit, shown.length)), total: number(shown.length) });
+    $('more-button').textContent = t('Show {n} more', { n: Math.min(PAGE, Math.max(left, 0)) });
+  }
 
   function render({ fit = false } = {}) {
     const far = (p) => distances?.get(p.id) ?? Infinity;
-    shown = applyFilters(places, state.filters)
-      .sort((a, b) => (user && far(a) !== far(b) ? far(a) - far(b) : a.name.localeCompare(b.name)));
+    shown = applyFilters(places, state.filters);
+    if (distances) shown.sort((a, b) => far(a) - far(b) || a.name.localeCompare(b.name));
+    else if (area?.region) shown.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+    else shown.sort((a, b) => a.name.localeCompare(b.name));
     if (state.place && !shown.some((p) => p.id === state.place)) state.place = null;
 
-    const forCounts = applyFilters(places, state.filters, 'category');
-    ui.renderChips($('chips'), CATEGORIES, {
-      counts: new Map(CATEGORIES.map((c) => [c.key, forCounts.filter((p) => p.category === c.key).length])),
-      selected: state.filters.category,
-      onToggle: (key) => toggleFilter('category', key, !state.filters.category.has(key)),
-    });
+    // Buttons for kinds of places appear only when there is more than one kind to choose from.
+    const forKinds = applyFilters(places, state.filters, 'category');
+    const kinds = CATEGORIES.filter((c) => state.filters.category.has(c.key) || places.some((p) => p.category === c.key));
+    const schools = applyFilters(places, state.filters, 'noSchools').filter((p) => p.setting === 'school').length;
+    const longHours = applyFilters(places, state.filters, 'longHours').filter((p) => p.hours_per_week >= 40).length;
+    ui.renderChips($('chips'), [
+      ...(kinds.length > 1 || state.filters.category.size ? kinds : []).map((c) => ({
+        key: c.key,
+        category: c,
+        label: t(c.label),
+        title: t(c.description),
+        count: forKinds.filter((p) => p.category === c.key).length,
+        on: state.filters.category.has(c.key),
+        onToggle: () => toggleFilter('category', c.key, !state.filters.category.has(c.key)),
+      })),
+      ...(schools || state.filters.noSchools ? [{
+        key: 'no-schools',
+        label: t('Hide school sites'),
+        title: t('Health centers inside schools may see students only.'),
+        count: schools,
+        on: state.filters.noSchools,
+        onToggle: () => toggleFilter('noSchools', '1', !state.filters.noSchools),
+      }] : []),
+      ...(longHours || state.filters.longHours ? [{
+        key: 'long-hours',
+        label: t('Open 40+ hours'),
+        title: t('Open 40 or more hours a week, by the official list.'),
+        count: longHours,
+        on: state.filters.longHours,
+        onToggle: () => toggleFilter('longHours', '1', !state.filters.longHours),
+      }] : []),
+    ]);
 
     $('count').textContent = countText(shown.length);
+    $('order').textContent = shown.length ? orderText() : '';
     $('share-results').hidden = !places.length;
+    const official = shown.find((p) => p.official);
+    $('source-note').hidden = !official;
+    if (official) $('source-text').textContent = t('Health centers are from a U.S. government list dated {date}, not checked by us.', { date: formatDate(official.listDate) });
+    $('list-search').hidden = !places.length;
     if ($('q').value.trim() !== state.filters.q.trim()) $('q').value = state.filters.q;
     $('q-clear').hidden = !$('q').value;
     ui.syncFilterForm($('filters-form'), state.filters);
@@ -97,28 +175,23 @@ export function start(config, links) {
       el.textContent = extra;
       el.hidden = !extra;
     }
-    $('filters-open').setAttribute('aria-label', extra ? `Filters, ${extra} on` : 'Filters');
+    $('filters-open').setAttribute('aria-label', extra ? t('Filters, {n} on', { n: extra }) : t('Filters'));
     $('filters-clear-inline').disabled = !extra;
-    $('filters-apply').textContent = `Show ${shown.length} ${shown.length === 1 ? 'result' : 'results'}`;
+    $('filters-apply').textContent = t('Show results ({n})', { n: number(shown.length) });
 
-    ui.renderList($('list'), shown, {
-      selectedId: state.place,
-      distances,
-      hrefFor: (id) => toUrl({ ...state, place: id, view: null }),
-      onSelect: (id) => select(id, 'list'),
-    });
+    drawList();
 
     if (!places.length) {
       ui.renderState($('state'), {
-        title: 'No places listed yet.',
-        text: 'We only list places we have personally verified.',
-        action: { label: 'Suggest a place', href: links.suggest() },
+        title: t('No places listed here yet.'),
+        text: t('Try a nearby city or ZIP code.'),
+        action: { label: t('Suggest a place'), href: links.suggest() },
       });
     } else if (!shown.length) {
       ui.renderState($('state'), {
         iconName: 'search',
-        title: 'No places match these filters.',
-        action: { label: 'Clear filters', onClick: clearAll },
+        title: t('No places match these filters.'),
+        action: { label: t('Clear filters'), onClick: clearAll },
       });
     } else {
       ui.renderState($('state'));
@@ -126,13 +199,19 @@ export function start(config, links) {
 
     map?.setPlaces(shown);
     renderDetail();
-    if (fit) map?.fit(shown, user);
+    if (fit) fitMap();
+  }
+
+  function fitMap() {
+    if (area?.point) map?.fit(shown.slice(0, CLOSEST), area.radius === null ? null : area.point, area.radius === 25 ? 9 : 3);
+    else map?.fit(shown, user, area ? 3 : 10);
   }
 
   function renderDetail() {
     const place = findPlace(state.place);
     ui.renderDetail($('detail'), place, {
       miles: distances?.get(state.place),
+      from: fromText,
       reportHref: links.report(place),
       onClose: closeDetail,
       onShare: copyLink,
@@ -145,12 +224,165 @@ export function start(config, links) {
   function announce() {
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => {
-      $('live').textContent = shown.length ? `${countText(shown.length)} found.` : 'No places match these filters.';
+      $('live').textContent = shown.length ? countText(shown.length) : t('No places match these filters.');
     }, 600);
   }
 
+  // Which area to show --------------------------------------------------------
+  let ownPlaces; // the list we check ourselves
+  const loadOwn = async () => {
+    ownPlaces ??= await loadPlaces(state.sample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
+    return ownPlaces;
+  };
+
+  async function around(point, rest) {
+    const { places: found, distances: miles, radius } = await loadNear(point, await loadOwn());
+    return { area: { point, radius, ...rest }, places: found, distances: miles };
+  }
+
+  /** Reads the web address (or "Near me") and returns { area, places, distances }. */
+  async function findArea() {
+    const { sample, near, region, place } = state;
+    if (user && !sample) return around(user, { kind: 'me', secret: true });
+    if (region) {
+      const known = (await loadSummary()).states.find((s) => s.code === region);
+      if (known) {
+        const own = (await loadOwn()).filter((p) => p.state === region);
+        return { area: { label: known.name, region }, places: [...own, ...await loadState(region)], distances: null };
+      }
+    }
+    if (near) {
+      const spot = state.spot?.near === near ? state.spot : await locate(near);
+      if (spot) {
+        if (spot.insteadOf) ui.toast(t('{zip} has no area on the Census map, so this shows ZIP code {other} close by.', { zip: spot.insteadOf, other: spot.label }));
+        return around(spot.point, { label: spot.label, kind: spot.kind, secret: spot.secret });
+      }
+    }
+    if (near || region) {
+      ui.toast(t('We could not find “{text}”. Showing {area} instead.', { text: near || region, area: config.startPlace }));
+      state.near = state.region = '';
+    }
+    // A shared link to one place, with no area in it.
+    const [, code] = /^([A-Z]{2})-/.exec(place || '') || [];
+    if (code && (await loadSummary()).states.some((s) => s.code === code)) {
+      const site = (await loadState(code)).find((p) => p.id === place);
+      if (site) return around([site.lat, site.lng], { label: `${site.city}, ${code}` });
+    }
+    if (sample) {
+      const own = await loadOwn();
+      const miles = user && new Map(own.filter((p) => p.onMap).map((p) => [p.id, milesBetween(user, [p.lat, p.lng])]));
+      return { area: user && { kind: 'me', secret: true, point: user, radius: 50 }, places: own, distances: miles };
+    }
+    return around(config.mapCenter, { label: config.startPlace });
+  }
+
+  let latest = 0;
+  /** Loads the area in `state`. If another request starts meanwhile, the older one gives up. */
+  async function load({ useView = false } = {}) {
+    const mine = ++latest;
+    ready = false;
+    $('results').setAttribute('aria-busy', 'true');
+    $('search-here').hidden = true;
+    let found;
+    try {
+      found = await findArea();
+    } catch (error) {
+      if (mine !== latest) return;
+      console.warn(error);
+      showLoadError();
+      return;
+    }
+    if (mine !== latest) return;
+
+    ({ area, places, distances } = found);
+    limit = PAGE;
+    $('results').removeAttribute('aria-busy');
+    $('app').classList.add('is-loaded');
+    $('app').classList.toggle('no-data', !places.length);
+    $('near-me').disabled = false;
+    $('near-me').setAttribute('aria-pressed', String(Boolean(user)));
+    where.setLabel(area?.label || '');
+    document.title = area?.label ? `${area.region ? t('Health centers in {area}', { area: area.label }) : t('Health care near {area}', { area: area.label })} | ${config.siteName}` : siteTitle;
+    ui.renderFilterForm($('filters-form'), {
+      categories: CATEGORIES.filter((c) => places.some((p) => p.category === c.key)),
+      services: choices(places, 'services'),
+      languages: choices(places, 'languages'),
+      hasOwn: places.some((p) => !p.official),
+      days: config.staleAfterDays,
+      onChange: toggleFilter,
+    });
+
+    // The official list has little to filter by, so its choices are quick buttons and this stays away.
+    const hasForm = $('filters-form').childElementCount > 0;
+    $('filters-open').hidden = $('filters-toggle').hidden = !hasForm;
+    if (!hasForm) $('filters-inline').hidden = true;
+    $('filters-toggle').setAttribute('aria-expanded', String(!$('filters-inline').hidden));
+
+    const { view, place } = state;
+    if (place && !findPlace(place)) ui.toast(t('That place is not in our list.'));
+    map?.setUser(user);
+    const keepView = useView && view;
+    render({ fit: !keepView && !place });
+    if (keepView) map?.setView(view);
+    if (state.place) map?.select(findPlace(state.place), { zoom: keepView ? 0 : 13, move: !keepView });
+    map?.showTiles();
+    ready = true;
+    saveUrl(false);
+  }
+
+  function showLoadError() {
+    map?.showTiles();
+    $('results').removeAttribute('aria-busy');
+    $('app').classList.add('is-loaded');
+    $('list').replaceChildren();
+    for (const id of ['more', 'source-note', 'list-search', 'share-results']) $(id).hidden = true;
+    $('count').textContent = t('List not loaded');
+    $('order').textContent = '';
+    ui.renderState($('state'), {
+      iconName: 'alert',
+      title: t('We couldn’t load the list.'),
+      text: t('Please refresh or try again later.'),
+      action: { label: t('Try again'), onClick: () => { load({ useView: true }); } },
+    });
+  }
+
+  /** Moves to another city, ZIP code, state, or spot on the map. */
+  async function go({ near = '', region = '', spot = null }) {
+    user = null;
+    state = { ...state, near, region, spot, place: null, view: null, filters: { ...state.filters, q: '' } };
+    area = spot?.secret ? { ...area, secret: true } : null;
+    saveUrl(true);
+    sheet.set('half');
+    await load();
+    for (const el of [$('sheet-scroll'), $('panel')]) el.scrollTop = 0;
+    announce();
+  }
+
+  const where = createWhere({
+    input: $('where'),
+    popup: $('where-popup'),
+    list: $('where-list'),
+    message: $('where-message'),
+    clear: $('where-clear'),
+    onPick(item) {
+      if (phone.matches) $('where').blur();
+      if (item.type === 'me') askNearMe();
+      else if (item.type === 'browse') location.href = 'states.html';
+      else if (item.type === 'state') go({ region: item.state });
+      else go({ near: item.near, spot: item });
+    },
+  });
+
+  $('search-here').addEventListener('click', () => {
+    const [lat, lng] = map.visibleCenter().map((n) => n.toFixed(2));
+    const near = `${lat},${lng}`;
+    // After "Near me", even a spot close by says something about where the person is.
+    go({ near, spot: { near, kind: 'spot', point: [Number(lat), Number(lng)], secret: area?.secret } });
+  });
+
   // Actions -------------------------------------------------------------------
   function filtersChanged({ push = true } = {}) {
+    limit = PAGE;
     render({ fit: true });
     announce();
     saveUrl(push);
@@ -169,8 +401,8 @@ export function start(config, links) {
   }
 
   function clearExtras() {
-    const { q, category } = state.filters;
-    state.filters = { ...emptyFilters(), q, category: phone.matches ? new Set() : category };
+    const { q, category, noSchools, longHours } = state.filters;
+    state.filters = { ...emptyFilters(), q, noSchools, longHours, category: phone.matches ? new Set() : category };
     filtersChanged();
   }
 
@@ -204,36 +436,29 @@ export function start(config, links) {
     map?.select(null);
     const card = $('list').querySelector(`[data-id="${CSS.escape(id)}"] a`);
     if (openedFrom === 'map' && desktop.matches) map.focusMarker(id);
-    else card?.focus();
+    else (card || $('results')).focus();
   }
 
   function togglePanel(open) {
     $('app').classList.toggle('panel-collapsed', !open);
     $('panel-toggle').setAttribute('aria-expanded', String(open));
-    $('panel-toggle').setAttribute('aria-label', open ? 'Hide the list' : 'Show the list');
+    $('panel-toggle').setAttribute('aria-label', open ? t('Hide the list') : t('Show the list'));
   }
 
   // Near me -------------------------------------------------------------------
-  function setUser(point) {
-    user = point;
-    distances = point && new Map(places.filter((p) => p.onMap)
-      .map((p) => [p.id, milesBetween(point, [p.lat, p.lng])]));
-    $('near-me').setAttribute('aria-pressed', String(Boolean(point)));
-    map?.setUser(point);
-    if (point) sheet.set('half');
-    render({ fit: true });
-    saveUrl(false);
-  }
-
   async function turnOnNearMe() {
     const button = $('near-me');
     if (button.getAttribute('aria-busy')) return;
     button.setAttribute('aria-busy', 'true');
     try {
-      setUser(await findMe());
-      ui.toast(Math.min(...distances.values()) > 50
-        ? 'You seem to be far from Naperville. The list is sorted by distance from you.'
-        : 'Sorted by distance from you.');
+      user = await findMe();
+      area = { ...area, secret: true };
+      state = { ...state, near: '', region: '', spot: null, place: null, view: null };
+      saveUrl(true);
+      sheet.set('half');
+      await load();
+      announce();
+      ui.toast(area?.radius === null ? t('Nothing within 50 miles of you. These are the closest places.') : t('Sorted by distance from you.'));
     } catch (error) {
       ui.toast(error.message);
     } finally {
@@ -242,10 +467,10 @@ export function start(config, links) {
   }
 
   const nearDialog = $('near-dialog');
-  $('near-me').addEventListener('click', () => {
-    if (user) setUser(null);
-    else nearDialog.showModal();
-  });
+  function askNearMe() {
+    if (!user) nearDialog.showModal();
+  }
+  $('near-me').addEventListener('click', () => (user ? go({}) : askNearMe()));
   $('near-cancel').addEventListener('click', () => nearDialog.close());
   $('near-allow').addEventListener('click', () => {
     nearDialog.close();
@@ -270,6 +495,12 @@ export function start(config, links) {
     filtersChanged({ push: false });
     $('q').focus();
   });
+  $('more-button').addEventListener('click', () => {
+    const next = limit;
+    limit += PAGE;
+    drawList();
+    $('list').children[next]?.querySelector('a')?.focus();
+  });
 
   $('filters-toggle').addEventListener('click', () => {
     const open = $('filters-inline').hidden;
@@ -293,58 +524,25 @@ export function start(config, links) {
   $('panel-toggle').addEventListener('click', () => togglePanel($('app').classList.contains('panel-collapsed')));
   $('share-results').addEventListener('click', copyLink);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) closeDetail();
+    if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) closeDetail();
   });
 
   window.addEventListener('popstate', () => {
-    ready = false;
+    const before = state;
     state = readUrl();
+    const sameArea = !user && state.near === before.near && state.region === before.region;
+    if (!sameArea) {
+      user = null;
+      load({ useView: true });
+      return;
+    }
+    state.spot = before.spot;
+    ready = false;
     render({ fit: !state.view });
     map?.select(findPlace(state.place));
     if (state.view) map?.setView(state.view);
     ready = true;
   });
 
-  // Loading -------------------------------------------------------------------
-  async function load() {
-    $('results').setAttribute('aria-busy', 'true');
-    ui.renderState($('state'));
-    try {
-      places = await loadPlaces(state.sample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
-    } catch (error) {
-      console.warn(error);
-      map?.showTiles();
-      $('list').replaceChildren();
-      $('count').textContent = 'List not loaded';
-      ui.renderState($('state'), {
-        iconName: 'alert',
-        title: 'We couldn\u2019t load the list.',
-        text: 'Please refresh or try again later.',
-        action: { label: 'Try again', onClick: load },
-      });
-      return;
-    } finally {
-      $('results').removeAttribute('aria-busy');
-    }
-
-    $('app').classList.toggle('no-data', !places.length);
-    $('near-me').disabled = !places.length;
-    $('filters-open').disabled = !places.length;
-    ui.renderFilterForm($('filters-form'), {
-      categories: CATEGORIES,
-      services: choices(places, 'services'),
-      languages: choices(places, 'languages'),
-      days: config.staleAfterDays,
-      onChange: toggleFilter,
-    });
-
-    const { view, place } = state;
-    if (place && !findPlace(place)) ui.toast('That place is not in our list.');
-    render({ fit: !view && !place });
-    if (state.place) map?.select(findPlace(state.place));
-    if (view) map?.setView(view);
-    map?.showTiles();
-    ready = true;
-  }
-  load();
+  load({ useView: true });
 }

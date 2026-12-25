@@ -1,8 +1,17 @@
 # Naperville Health Access Map
 
-A free website that helps people find free and low-cost health resources in Naperville and DuPage County, Illinois.
+A free website that helps people find free and low-cost health care anywhere in the United States. It works in six languages, with Day and Night colors.
 
 It is plain HTML, CSS, and JavaScript. There is nothing to build, no server, no accounts, and no API keys.
+
+## Two kinds of places
+
+| Kind | Where it lives | How the site labels it |
+| --- | --- | --- |
+| **Official list** | `data/us/`, made by a script from government data | "From the U.S. government list", with the list's date |
+| **Checked by you** | `data/places.json`, which you write by hand | "Verified", with the date you checked |
+
+Never mix them up. A place from the official list is not "verified" until you have contacted it yourself.
 
 **The one rule that matters most:** only add places you have checked yourself. Never guess a phone number, hours, or who can go. A wrong listing can cost someone a trip they could not afford.
 
@@ -34,14 +43,50 @@ Open `js/app.js`. All settings are at the top:
 | `authorName` | Your name on the About page. If blank, it says "a high school student" |
 | `contactEmail` | Used by "Report a mistake" and shown on the About page |
 | `suggestFormUrl` | Used by "Suggest a place". A Google Form link works |
-| `mapCenter`, `mapZoom` | Where the map starts |
+| `startPlace`, `mapCenter`, `mapZoom` | The city shown first. `startPlace` and `mapCenter` must be the same place |
 | `staleAfterDays` | Days until a listing shows "May be out of date" |
 
 This information is public once the site is online. Use an email address made for this project, not your personal one.
 
-The page titles, the descriptions for search engines, and the GoatCounter code are in `index.html` and `about.html`.
+The page titles, the descriptions for search engines, and the GoatCounter code are in `index.html`, `states.html`, and `about.html`.
+
+To rename the site, change `siteName` and then search all three pages for the old name.
+
+## Update the official list
+
+The official list changes often. Get a new copy about once a month. You need [Node.js](https://nodejs.org):
+
+```
+node scripts/update-national-data.mjs
+```
+
+About once a year, also rebuild the city and ZIP code search. Change `CENSUS_YEAR` near the top of the script first, if the Census Bureau has published a newer year:
+
+```
+node scripts/update-national-data.mjs --places
+```
+
+The script prints how many places it kept and why it left others out. It leaves out sites that are closed, repeated, or have no location, and any place that seems to keep its address private, such as a domestic violence shelter. **Do not put those back.** After an update, open the site and look at a few places before you publish.
+
+- Health centers: [HRSA data downloads](https://data.hrsa.gov/data/download)
+- Cities and ZIP codes: U.S. Census Bureau gazetteer files and population estimates
+
+## Languages
+
+The words on the site are in English in the code. Each file in `data/lang/` holds one translation, with the English phrase on the left and the translation on the right.
+
+**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html` and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
+
+If you change any English words on the site, run this to see what needs translating again:
+
+```
+node scripts/check-translations.mjs
+```
+
+To add a language, add its code to `js/boot.js` and `js/i18n.js`, add it to the menu in all three pages, and make its file in `data/lang/`. Languages written right to left, such as Arabic and Urdu, also need layout work. The About page is in English only.
 
 ## Add or edit a place
+
 
 You only need to edit `data/places.json`. It is a list: it starts with `[`, ends with `]`, and has a comma between places.
 
@@ -82,7 +127,7 @@ Here is a **fake** example that shows every field. Do not publish it.
 | `id` | Yes | Short, unique, lower case with dashes. Do not change it later, because shared links use it |
 | `name`, `address`, `city`, `state`, `zip` | Yes | As the place writes them |
 | `category` | Yes | `free_or_low_cost_clinic` or `donation_dropoff` |
-| `lat`, `lng` | Yes | Numbers without quotes. `lng` is negative here |
+| `lat`, `lng` | Yes | Numbers without quotes. `lng` is negative almost everywhere in the U.S. |
 | `phone` | Phone or website | Like `630-555-0100` |
 | `website` | Phone or website | Must start with `https://` |
 | `hours` | Yes | Plain words |
@@ -159,7 +204,7 @@ To check another file:
 node scripts/validate-data.js data/sample-places.json
 ```
 
-It looks for missing fields, places outside the DuPage County area, badly written phone numbers and dates, unknown categories, repeated ids, and links that do not start with `https`. It cannot tell if a fact is true. Only you can do that.
+It looks for missing fields, pins far from their ZIP code, badly written phone numbers and dates, unknown categories, repeated ids, and links that do not start with `https`. It cannot tell if a fact is true. Only you can do that.
 
 ## Put it online for free
 
@@ -182,7 +227,7 @@ It looks for missing fields, places outside the DuPage County area, badly writte
 [GoatCounter](https://www.goatcounter.com) counts visits without cookies.
 
 1. Create an account and choose a code.
-2. In both `index.html` and `about.html`, find the GoatCounter comment near the top.
+2. In `index.html`, `states.html`, and `about.html`, find the GoatCounter comment near the top.
 3. Replace `YOURCODE`, then delete the `<!--` line and the `-->` line, and the words between them that are not scripts.
 4. Keep the short first script. It stops GoatCounter from recording what people type in the search box.
 5. In the Privacy section of `about.html`, add: "We count page visits with GoatCounter, which does not use cookies."
@@ -192,11 +237,14 @@ It looks for missing fields, places outside the DuPage County area, badly writte
 - Open `/?sample=1` on a phone. Drag the panel, tap a pin, and use the filters.
 - Use only the Tab, Enter, and Escape keys on a computer.
 - Open the site without `?sample=1` and check that no sample places appear.
+- Search for a city, a ZIP code, and a state.
+- Try each language, and both Day and Night.
 
 ## Files
 
 ```
 index.html                  Map page
+states.html                 List of every state
 about.html                  About page
 css/styles.css              All styles. Colors and sizes are at the top
 js/app.js                   Settings
@@ -207,19 +255,31 @@ js/filters.js, js/url.js    Search, filters, and shareable links
 js/map.js                   Map and pins
 js/ui.js, js/sheet.js       Cards, details, and the phone panel
 js/near.js                  Near me
-data/places.json            Your real places
+js/where.js, js/national.js City, state, and ZIP code search, and the official list
+js/states.js                Fills in the list of states
+js/boot.js, js/settings.js  Language menu and Day/Night button
+js/i18n.js                  Shows the translated words
+data/places.json            Places you checked yourself
+data/us/                    The official list, cities, and ZIP codes. Made by a script, so do not edit
+data/lang/                  Translations
 data/sample-places.json     Three fake places for testing
 data/verification-log.csv   Record of every check
-scripts/validate-data.js    Data checker
+scripts/validate-data.js    Checks places.json for mistakes
+scripts/check-translations.mjs    Finds missing translations
+scripts/update-national-data.mjs  Gets a new copy of the official list
 ```
 
 ## Roadmap
 
 - Blood drives, with dates
 - Free health events, such as screenings and vaccine clinics
-- A Spanish version
+- A guide to a first visit: what to bring and what to ask
+- An About page in every language
+- More free clinics that are not on the official list
 
 ## Credits
+
+Health center data from the U.S. Health Resources and Services Administration. City and ZIP code data from the U.S. Census Bureau. Neither agency runs or endorses this site.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster).
 

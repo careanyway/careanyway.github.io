@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Naperville Health Access Map</title>
-  <meta name="description" content="Find free and low-cost health help near Naperville and across DuPage County, Illinois. Every listing shows when and how it was verified.">
+  <meta name="description" content="Find community health centers and free or low-cost clinics by city, state, or ZIP code, anywhere in the United States. Every listing shows where its details came from.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF">
+  <script src="js/boot.js"></script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z' fill='%230F766E'/%3E%3Cpath d='M16 7v11M10.5 12.5h11' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
@@ -19,11 +19,16 @@
   <link rel="modulepreload" href="js/categories.js">
   <link rel="modulepreload" href="js/data.js">
   <link rel="modulepreload" href="js/filters.js">
+  <link rel="modulepreload" href="js/i18n.js">
   <link rel="modulepreload" href="js/map.js">
+  <link rel="modulepreload" href="js/national.js">
   <link rel="modulepreload" href="js/near.js">
+  <link rel="modulepreload" href="js/settings.js">
   <link rel="modulepreload" href="js/sheet.js">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/url.js">
+  <link rel="modulepreload" href="js/where.js">
+  <link rel="preload" href="data/us/index.json" as="fetch" crossorigin="anonymous">
 
   <!-- Privacy-friendly visit counts (GoatCounter). To turn on: create a free account at
        goatcounter.com, replace YOURCODE below, and remove the comment marks around both scripts.
@@ -36,7 +41,7 @@
   <a class="skip-link" href="#results">Skip to the list of places</a>
 
   <aside class="emergency" aria-label="Emergency numbers">
-    <p class="emergency-main">In an emergency, call <a href="tel:911">911</a>.</p>
+    <p class="emergency-main">In an emergency, call <a href="tel:911">911</a></p>
     <p class="emergency-more">
       <a href="https://988lifeline.org/">988 Lifeline</a>
       <span aria-hidden="true">·</span>
@@ -47,9 +52,29 @@
   <header class="site-header">
     <a class="brand" href="index.html">
       <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path class="brand-pin" d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="brand-plus" d="M16 7v11M10.5 12.5h11"/></svg>
-      <span data-config="siteName">Naperville Health Access Map</span>
+      <span data-config="siteName" translate="no">Naperville Health Access Map</span>
     </a>
-    <nav aria-label="Main"><a class="nav-link" href="about.html">About</a></nav>
+    <div class="site-tools">
+      <nav class="site-nav" aria-label="Main"><a class="nav-link not-mobile" href="states.html">States</a><a class="nav-link" href="about.html">About</a></nav>
+      <label class="tool lang-tool">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg>
+        <span class="sr-only">Language</span>
+        <svg class="icon lang-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="lang" name="lang" autocomplete="off" translate="no">
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh-Hans">简体中文</option>
+          <option value="vi" lang="vi">Tiếng Việt</option>
+          <option value="pl" lang="pl">Polski</option>
+          <option value="tl" lang="tl">Tagalog</option>
+        </select>
+      </label>
+      <button id="theme" class="tool" type="button">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <span class="tool-text">Night</span>
+      </button>
+    </div>
   </header>
 
   <section id="sample-banner" class="sample-banner" aria-label="Notice" hidden>Sample data. These are not real places.</section>
@@ -57,25 +82,31 @@
   <div class="layout" id="app">
     <div class="panel" id="panel">
       <div class="controls" role="search" aria-label="Places">
-        <h1 class="tagline">Find free and low-cost health help near Naperville.</h1>
+        <h1 class="tagline">Low-cost health care near you</h1>
         <div class="searchbar">
-          <label class="sr-only" for="q">Search by name, city, or service</label>
+          <label class="where-label" for="where">City, state, or ZIP code</label>
           <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input id="q" type="search" placeholder="Search name, city, or service" autocomplete="off" spellcheck="false" enterkeyhint="search">
-          <button id="q-clear" class="icon-btn" type="button" aria-label="Clear search" hidden>
+          <input id="where" name="where" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list" placeholder="City, state, or ZIP code" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+          <button id="where-clear" class="icon-btn" type="button" aria-label="Clear" hidden>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
+          <div id="where-popup" class="where-popup" hidden>
+            <ul id="where-list" role="listbox" aria-label="Suggestions"></ul>
+            <p id="where-message" class="where-message" role="status" hidden></p>
+          </div>
           <button id="filters-open" class="icon-btn only-mobile" type="button" aria-haspopup="dialog" aria-label="Filters">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
             <span class="count-dot" data-filter-count hidden></span>
           </button>
         </div>
-        <div id="chips" class="chips" role="group" aria-label="Kinds of places"></div>
+        <div class="quick">
+        <div id="chips" class="chips" role="group" aria-label="Quick filters"></div>
         <button id="filters-toggle" class="disclosure not-mobile" type="button" aria-expanded="false" aria-controls="filters-inline">
           <span>More filters</span>
           <span class="count-dot" data-filter-count hidden></span>
           <svg class="icon disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
+        </div>
         <div id="filters-inline" class="filters-inline not-mobile" hidden>
           <form id="filters-form" class="filters-form"></form>
           <button id="filters-clear-inline" class="btn btn-ghost" type="button">Clear all</button>
@@ -89,28 +120,44 @@
             <div id="list-view">
               <div class="results-head" id="results-head">
                 <div>
-                  <h2 id="count" class="results-count">Loading places</h2>
-                  <p class="sheet-tagline only-mobile">Find free and low-cost health help near Naperville.</p>
+                  <h2 id="count" class="results-count">Loading places…</h2>
+                  <p id="order" class="results-order"></p>
                 </div>
                 <button id="share-results" class="btn btn-ghost btn-compact" type="button" hidden>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12.5 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1-1.2"/></svg>
                   Copy link
                 </button>
               </div>
+              <p id="source-note" class="source-note" hidden><span id="source-text"></span> <strong>Always call first.</strong></p>
+              <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
+              <div id="list-search" class="list-search" hidden>
+                <label class="sr-only" for="q">Search this list by name or address</label>
+                <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="q" name="q" type="search" placeholder="Search this list by name…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                <button id="q-clear" class="icon-btn" type="button" aria-label="Clear the name search" hidden>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
               <div id="state"></div>
-              <ul id="list" class="cards">
-                <li class="card skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-                <li class="card skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-                <li class="card skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
+              <ul id="list" class="rows">
+                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
+                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
+                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
+                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
               </ul>
+              <div id="more" class="more" hidden>
+                <p id="more-text"></p>
+                <button id="more-button" class="btn btn-secondary" type="button">Show more</button>
+              </div>
               <noscript><p class="noscript">This page needs JavaScript to show the list and map. Please turn it on, or try another browser. In an emergency, call 911.</p></noscript>
             </div>
             <article id="detail" class="detail" aria-labelledby="detail-name" hidden></article>
           </main>
           <footer class="footer">
             <p>This site is for information only and is not medical advice. In an emergency, call 911. Always call ahead to confirm hours and eligibility.</p>
-            <p>We check every listing ourselves and show the date we last did.</p>
+            <p>Health center data: U.S. Health Resources and Services Administration. City and ZIP code data: U.S. Census Bureau. Neither agency runs or endorses this site.</p>
             <ul class="footer-links">
+              <li><a href="states.html">All states</a></li>
               <li><a href="about.html">About</a></li>
               <li><a data-link="suggest" href="about.html#corrections">Suggest a place</a></li>
               <li><a href="https://988lifeline.org/">988 Lifeline</a></li>
@@ -126,6 +173,7 @@
       <button id="panel-toggle" class="map-btn panel-toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide the list">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
       </button>
+      <button id="search-here" class="map-btn search-here" type="button" hidden>Search this area</button>
       <button id="near-me" class="map-btn near-me" type="button" aria-pressed="false" disabled>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
         <span>Near me</span>

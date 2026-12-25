@@ -1,0 +1,9 @@
+{"date":"2026-12-25","state":"MH","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["Ministry of Health in the Repu Blic of the Marshall Islands"],
+"sites":[
+["MH-H80-002285","Ebeye Community Health Center","Main Road","Ebeye, Kwajalein","96970",11.121,166.412,"692-329-8030","http://en.wikipedia.org/wiki/Kwajalein_Atoll",40,"",0,0],
+["MH-H80-003962","Ebeye Public Elementary School","Main Road","Ebeye, RMI","96970",11.121,166.412,"692-329-8030","http://en.wikipedia.org/wiki/Kwajalein_Atoll",40,"school",1,0],
+["MH-H80-003202","Ebadon Dispensary","Ebadon Island","Kwajalein Atoll, RMI","96970",11.121,166.412,"692-329-8030","http://en.wikipedia.org/wiki/Kwajalein_Atoll",40,"",0,0],
+["MH-H80-004901","Guegeegue Dispensary","Guegeegue Island","Kwajalein Atoll, RMI","96970",11.121,166.412,"692-329-8030","http://en.wikipedia.org/wiki/Kwajalein_Atoll",40,"",0,0],
+["MH-H80-003438","Santo (Ennibur) Dispensary","Santo Dispensary","Kwajalein Atoll, RMI","96970",11.121,166.412,"692-329-8030","http://en.wikipedia.org/wiki/Kwajalein_Atoll",40,"",0,0]
+]}

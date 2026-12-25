@@ -1,0 +1,13 @@
+{"date":"2026-12-25","state":"AS","fields":["id","name","address","city","zip","lat","lng","phone","website","hours_per_week","setting","seasonal","org"],
+"orgs":["Department of Health"],
+"sites":[
+["AS-H80-008304","Amouli Community Health Center","Amouli Village, Department of Health","Pago Pago","96799",-14.319,-170.747,"","",40,"",0,0],
+["AS-H80-027589","ASCHC Mobile Medical Van (SUD/MH - Behavioral Health Services)","3965 Petesa Road","Pago Pago","96799",-14.319,-170.747,"684-699-6380","",16,"mobile",0,0],
+["AS-H80-039011","Aunu'u Community Health Center","One Fagaalu Road","Pago Pago","96799",-14.319,-170.747,"684-699-6380","",40,"",0,0],
+["AS-H80-038252","Fagaalu Clinic","Fagaalu Village","Pago Pago","96799",-14.319,-170.747,"684-633-4606","",40,"",0,0],
+["AS-H80-008305","Leone Community Health Center","Leone Village, Department of Health","Pago Pago","96799",-14.319,-170.747,"","",40,"",0,0],
+["AS-H80-014749","Ofu Community Health Center","Ofu Community Health CenterPO Box 3965","Pago Pago","96799",-14.319,-170.747,"684-655-1176","",40,"",0,0],
+["AS-H80-013390","Tau Community Health Center, Manua","PO BOX 3965","Pago Pago","96799",-14.319,-170.747,"684-677-3513","",40,"",0,0],
+["AS-H80-032451","Halecks Professional Building","Tafuna","Tafuna","96799",-14.319,-170.747,"684-699-6380 ext. 1151","",48,"",1,0],
+["AS-H80-001041","Tafuna Family Health Center","Petesa Road","Tafuna","96799",-14.319,-170.747,"684-699-6380","",46,"",0,0]
+]}

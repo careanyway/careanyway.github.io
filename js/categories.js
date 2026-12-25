@@ -12,13 +12,23 @@
 //   expects      extra fields this kind of place should have (optional)
 export const CATEGORIES = [
   {
-    key: 'free_or_low_cost_clinic',
-    label: 'Free and low-cost clinics',
-    short: 'Free or low-cost clinic',
+    key: 'health_center',
+    label: 'Community health centers',
+    short: 'Health center',
     color: '#0F766E',
     colorDark: '#5EEAD4',
     shape: 'drop',
-    icon: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
+    icon: '<path d="M12 5v14M5 12h14"/>',
+    description: 'Clinics on the U.S. government list. They set fees by income and family size.',
+  },
+  {
+    key: 'free_or_low_cost_clinic',
+    label: 'Free and low-cost clinics',
+    short: 'Free or low-cost clinic',
+    color: '#0369A1',
+    colorDark: '#7DD3FC',
+    shape: 'hex',
+    icon: '<path d="M12 20S4 15 4 9.5a4.2 4.2 0 0 1 8-1.9 4.2 4.2 0 0 1 8 1.9C20 15 12 20 12 20z"/>',
     description: 'Medical, dental, or mental health care at no cost or a reduced cost.',
   },
   {
