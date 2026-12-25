@@ -1,0 +1,37 @@
+// SITE SETTINGS. This is the only place you need to edit to set up the site.
+export const CONFIG = {
+  siteName: 'Naperville Health Access Map',
+  authorName: '',            // Shown on the About page, for example 'First Last'
+  contactEmail: '',          // Used by "Report a mistake"
+  suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)
+  mapCenter: [41.7508, -88.1535],
+  mapZoom: 11,
+  staleAfterDays: 90,
+};
+
+const mailto = (subject) =>
+  `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent(subject)}`;
+
+/** Where "Report a mistake" and "Suggest a place" go, given which settings are filled in. */
+export const links = {
+  report: (place) =>
+    CONFIG.contactEmail
+      ? mailto(`Mistake in listing: ${place ? `${place.name} (${place.id})` : ''}`)
+      : CONFIG.suggestFormUrl || 'about.html#corrections',
+  suggest: () =>
+    CONFIG.suggestFormUrl ||
+    (CONFIG.contactEmail ? mailto('Suggest a place') : 'about.html#corrections'),
+};
+
+function fillFromConfig() {
+  for (const el of document.querySelectorAll('[data-config]')) {
+    const value = CONFIG[el.dataset.config];
+    if (value) el.textContent = value;
+  }
+  for (const el of document.querySelectorAll('[data-link="suggest"]')) el.href = links.suggest();
+}
+
+fillFromConfig();
+if (document.getElementById('app')) {
+  import('./main.js').then((main) => main.start(CONFIG, links));
+}
