@@ -725,7 +725,9 @@ main:focus { outline: none; }
   .has-detail #list-view { display: none; }
 }
 @media (min-width: 640px) and (max-width: 1023.98px) {
-  .has-detail .controls { display: none; }
+  .has-detail .controls { padding: 0; }
+  .has-detail .controls > :not(.tagline) { display: none; }
+  .has-detail .tagline { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .detail-bar { padding-block: 8px; }
 }
 @media (min-width: 1024px) {
@@ -836,6 +838,46 @@ dialog::backdrop { background: var(--backdrop); }
   .panel-collapsed .toast { left: 50%; }
 }
 @media (prefers-color-scheme: dark) { .toast { background: #E5E7EB; color: #0F172A; } }
+
+/* 15 About page ------------------------------------------------------------ */
+.about { max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
+.about:focus { outline: none; }
+.about h1 { font-size: var(--fs-xl); letter-spacing: -.01em; }
+.about .lead { margin-top: 8px; color: var(--muted); font-size: var(--fs-md); }
+.about section { margin-top: 32px; scroll-margin-top: 72px; }
+.about h2 { margin-bottom: 8px; font-size: var(--fs-lg); }
+.about section p + p, .about ul + p, .about ol + p { margin-top: 12px; }
+.about section p { text-wrap: pretty; }
+.about section + p { margin-top: 32px; }
+.plain-list { display: grid; gap: 4px; padding-left: 20px; list-style: disc; }
+.steps { display: grid; gap: 12px; margin-top: 16px; padding: 0; list-style: none; counter-reset: step; }
+.steps li {
+  position: relative;
+  min-height: 32px;
+  padding: 4px 0 0 48px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+.about-footer { max-width: 720px; margin: 0 auto; padding-bottom: 32px; }
+@media (min-width: 640px) {
+  .about { padding: 48px 24px 64px; }
+  .about h1 { font-size: var(--fs-2xl); }
+  .about section { margin-top: 48px; }
+  .about-footer { padding-inline: 24px; }
+}
 
 /* Motion preference -------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

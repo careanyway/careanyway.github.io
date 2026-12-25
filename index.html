@@ -15,10 +15,20 @@
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
   <script type="module" src="js/app.js"></script>
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/categories.js">
+  <link rel="modulepreload" href="js/data.js">
+  <link rel="modulepreload" href="js/filters.js">
+  <link rel="modulepreload" href="js/map.js">
+  <link rel="modulepreload" href="js/near.js">
+  <link rel="modulepreload" href="js/sheet.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/url.js">
 
   <!-- Privacy-friendly visit counts (GoatCounter). To turn on: create a free account at
-       goatcounter.com, replace YOURCODE below, and remove the comment marks around the script.
+       goatcounter.com, replace YOURCODE below, and remove the comment marks around both scripts.
        Do the same in about.html.
+  <script>window.goatcounter = { path: () => location.pathname }; // leaves out what people search for</script>
   <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   -->
 </head>
@@ -42,7 +52,7 @@
     <nav aria-label="Main"><a class="nav-link" href="about.html">About</a></nav>
   </header>
 
-  <div id="sample-banner" class="sample-banner" role="note" hidden>Sample data. These are not real places.</div>
+  <section id="sample-banner" class="sample-banner" aria-label="Notice" hidden>Sample data. These are not real places.</section>
 
   <div class="layout" id="app">
     <div class="panel" id="panel">

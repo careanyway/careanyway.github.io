@@ -29,6 +29,15 @@ function fillFromConfig() {
     if (value) el.textContent = value;
   }
   for (const el of document.querySelectorAll('[data-link="suggest"]')) el.href = links.suggest();
+
+  // About page: how to get in touch, once there is a way to.
+  const contact = document.getElementById('contact');
+  if (!contact || !(CONFIG.contactEmail || CONFIG.suggestFormUrl)) return;
+  const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text });
+  contact.replaceChildren(
+    ...(CONFIG.contactEmail ? ['Email: ', link(mailto('Correction or removal'), CONFIG.contactEmail), '. '] : []),
+    ...(CONFIG.suggestFormUrl ? [link(CONFIG.suggestFormUrl, 'Suggest a place'), ' with our form.'] : []),
+  );
 }
 
 fillFromConfig();

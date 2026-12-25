@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About | Naperville Health Access Map</title>
+  <meta name="description" content="Who made the Naperville Health Access Map, how each listing is checked, and how your privacy is protected.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z' fill='%230F766E'/%3E%3Cpath d='M16 7v11M10.5 12.5h11' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Privacy-friendly visit counts (GoatCounter). See index.html and README.md.
+  <script>window.goatcounter = { path: () => location.pathname }; // leaves out what people search for</script>
+  <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  -->
+</head>
+<body>
+  <a class="skip-link" href="#about">Skip to the main text</a>
+
+  <aside class="emergency" aria-label="Emergency numbers">
+    <p class="emergency-main">In an emergency, call <a href="tel:911">911</a>.</p>
+    <p class="emergency-more">
+      <a href="https://988lifeline.org/">988 Lifeline</a>
+      <span aria-hidden="true">·</span>
+      <span>Poison control <a class="nowrap" href="tel:+18002221222">1-800-222-1222</a></span>
+    </p>
+  </aside>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path class="brand-pin" d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="brand-plus" d="M16 7v11M10.5 12.5h11"/></svg>
+      <span data-config="siteName">Naperville Health Access Map</span>
+    </a>
+    <nav aria-label="Main"><a class="nav-link" href="index.html">Map</a></nav>
+  </header>
+
+  <main id="about" class="about" tabindex="-1">
+    <h1>About this map</h1>
+    <p class="lead">Find free and low-cost health help near Naperville.</p>
+
+    <section>
+      <h2>Why this exists</h2>
+      <p>Free and low-cost health care can be hard to find. The details are spread across many websites, and it is not always clear which ones are up to date.</p>
+      <p>This map puts places in and around Naperville and DuPage County on one page. Each listing shows the date we last checked it, so you know how fresh it is.</p>
+    </section>
+
+    <section>
+      <h2>Who made it</h2>
+      <p>This site was made by <span data-config="authorName">a high school student</span> as a free community project. It is not run by a clinic, a hospital, or the government, and no one pays to be listed.</p>
+    </section>
+
+    <section>
+      <h2>How we collect and check the information</h2>
+      <ol class="steps">
+        <li><strong>Find an official source.</strong> We start with the place’s own website or another official page.</li>
+        <li><strong>Confirm the details.</strong> We call or email the place to check its hours, cost, and who can go.</li>
+        <li><strong>Write it down.</strong> We record the date, how we checked, and what was confirmed.</li>
+        <li><strong>Check again every 90 days.</strong> If a listing gets older than that, it shows a note: “May be out of date. Please call first.”</li>
+      </ol>
+      <p>If we could only check a place on its official website, the listing says so.</p>
+    </section>
+
+    <section id="corrections">
+      <h2>Corrections and removal</h2>
+      <p>Do you run or work at a place on this map? Tell us if something is wrong, or if you would like the listing changed or taken down. Visitors can report mistakes and suggest places too.</p>
+      <p>Please include the name of the place and what should change.</p>
+      <p id="contact">Our contact details will be posted here before the site opens to the public.</p>
+    </section>
+
+    <section>
+      <h2>Data sources</h2>
+      <p>Facts about each place come from the place itself: its official website, or a phone call or email with its staff. Each listing links to its source. We do not copy listings from other directories.</p>
+      <p>Map images and street names come from OpenStreetMap.</p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <ul class="plain-list">
+        <li>No cookies.</li>
+        <li>No ads and no tracking.</li>
+        <li>No accounts, and we do not ask for personal details.</li>
+        <li>If you use “Near me,” your location stays on your device. We never receive it, save it, or put it in a shared link.</li>
+      </ul>
+      <p>Some parts of the site come from other services: map images from OpenStreetMap, and map code from jsDelivr. As with any website, those services can see your internet address and which files you load. When the map moves to your area, it loads map images for that area. The Directions button opens Google Maps, which has its own privacy rules.</p>
+    </section>
+
+    <section>
+      <h2>Disclaimer</h2>
+      <p>This site is for information only and is not medical advice. In an emergency, call 911. Always call ahead to confirm hours and eligibility.</p>
+    </section>
+
+    <section>
+      <h2>Credits</h2>
+      <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The map runs on <a href="https://leafletjs.com">Leaflet</a> with the <a href="https://github.com/Leaflet/Leaflet.markercluster">Leaflet.markercluster</a> plugin. Icons and logo were drawn for this site.</p>
+    </section>
+
+    <p><a class="btn btn-primary" href="index.html">Go to the map</a></p>
+  </main>
+
+  <footer class="footer about-footer">
+    <p>We check every listing ourselves and show the date we last did.</p>
+    <ul class="footer-links">
+      <li><a href="index.html">Map</a></li>
+      <li><a data-link="suggest" href="#corrections">Suggest a place</a></li>
+      <li><a href="https://988lifeline.org/">988 Lifeline</a></li>
+      <li><a href="tel:+18002221222">Poison control</a></li>
+    </ul>
+  </footer>
+</body>
+</html>
