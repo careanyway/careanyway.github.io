@@ -1,0 +1,44 @@
+// CATEGORIES. To add a kind of place, copy one block, change the values, and save.
+// Nothing else needs to change. The data checker reads this file too.
+//
+//   key          the exact value used for "category" in data/places.json
+//   label        shown on buttons and cards
+//   color        marker color, also used for text in light mode (must be dark enough for white icons)
+//   colorDark    text color in dark mode
+//   shape        marker shape: 'drop', 'square', or 'hex' (so color is never the only clue)
+//   icon         drawing inside a 24 by 24 SVG, outline style
+//   description  one short line about this kind of place
+//   expects      extra fields this kind of place should have (optional)
+export const CATEGORIES = [
+  {
+    key: 'free_or_low_cost_clinic',
+    label: 'Free and low-cost clinics',
+    color: '#0F766E',
+    colorDark: '#5EEAD4',
+    shape: 'drop',
+    icon: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
+    description: 'Medical, dental, or mental health care at no cost or a reduced cost.',
+  },
+  {
+    key: 'donation_dropoff',
+    label: 'Medical supply and medication donation sites',
+    color: '#4338CA',
+    colorDark: '#C7D2FE',
+    shape: 'square',
+    icon: '<path d="m4 8 8-4 8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/>',
+    description: 'Places that take medical supplies or medication you no longer need.',
+    expects: ['accepts'],
+  },
+];
+
+const UNKNOWN = {
+  key: 'other',
+  label: 'Other',
+  color: '#475569',
+  colorDark: '#CBD5E1',
+  shape: 'hex',
+  icon: '<circle cx="12" cy="12" r="3"/>',
+  description: '',
+};
+
+export const categoryFor = (key) => CATEGORIES.find((c) => c.key === key) || UNKNOWN;

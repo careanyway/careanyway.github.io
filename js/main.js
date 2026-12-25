@@ -1,13 +1,47 @@
-// Runs the map page. Phase 1: shows the empty state.
-export function start() {
-  document.getElementById('app').classList.add('no-data');
-  document.getElementById('list').replaceChildren();
-  document.getElementById('count').textContent = '0 places';
-  document.getElementById('results').removeAttribute('aria-busy');
-  document.getElementById('state').innerHTML = `
-    <div class="state">
-      <span class="state-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.500a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 6.500v6M9 9.500h6"/></svg></span>
-      <h2 class="state-title">No places listed yet.</h2>
-      <p>We only list places we have personally verified.</p>
-    </div>`;
+// Runs the map page. Phase 2: data, map, markers, and category buttons.
+import { CATEGORIES } from './categories.js';
+import { loadPlaces } from './data.js';
+import { createMap } from './map.js';
+import { renderChips, renderNames, renderState } from './ui.js';
+
+const $ = (id) => document.getElementById(id);
+
+export async function start(config) {
+  const isSample = new URLSearchParams(location.search).get('sample') === '1';
+  $('sample-banner').hidden = !isSample;
+
+  const phone = matchMedia('(max-width: 639.98px)');
+  const selected = new Set();
+  let places = [];
+
+  const map = createMap($('map'), {
+    center: config.mapCenter,
+    zoom: config.mapZoom,
+    onSelect: () => {},
+    onMove: () => {},
+    getPadding: () => ({ top: phone.matches ? 116 : 0, right: 0, bottom: phone.matches ? $('sheet').offsetHeight + 48 : 0, left: 0 }),
+  });
+
+  const counts = () => new Map(CATEGORIES.map((c) => [c.key, places.filter((p) => p.category === c.key).length]));
+
+  function update() {
+    const shown = places.filter((p) => !selected.size || selected.has(p.category));
+    renderChips($('chips'), CATEGORIES, {
+      counts: counts(),
+      selected,
+      onToggle: (key) => { if (!selected.delete(key)) selected.add(key); update(); },
+    });
+    $('count').textContent = `${shown.length} ${shown.length === 1 ? 'place' : 'places'}`;
+    renderNames($('list'), shown);
+    map?.setPlaces(shown);
+    map?.fit(shown);
+  }
+
+  places = await loadPlaces(isSample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
+  $('results').removeAttribute('aria-busy');
+  if (!places.length) {
+    $('app').classList.add('no-data');
+    renderState($('state'), { title: 'No places listed yet.', text: 'We only list places we have personally verified.' });
+  }
+  update();
 }
