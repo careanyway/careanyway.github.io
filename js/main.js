@@ -313,6 +313,7 @@ export function start(config, links) {
       places = await loadPlaces(state.sample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
     } catch (error) {
       console.warn(error);
+      map?.showTiles();
       $('list').replaceChildren();
       $('count').textContent = 'List not loaded';
       ui.renderState($('state'), {
@@ -342,6 +343,7 @@ export function start(config, links) {
     render({ fit: !view && !place });
     if (state.place) map?.select(findPlace(state.place));
     if (view) map?.setView(view);
+    map?.showTiles();
     ready = true;
   }
   load();

@@ -24,6 +24,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = L.map(el, {
     zoomControl: false,
+    maxZoom: 19, // the cluster plugin needs this before the map pictures are added
     maxBounds: METRO,
     maxBoundsViscosity: 1,
     zoomAnimation: !calm,
@@ -36,11 +37,11 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   el.setAttribute('aria-label', 'Interactive map. Every place on it is also in the list.');
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     referrerPolicy: 'strict-origin-when-cross-origin', // OpenStreetMap asks sites to identify themselves
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  });
 
   const limitZoomOut = () => map.setMinZoom(map.getBoundsZoom(METRO));
   limitZoomOut();
@@ -114,7 +115,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
     marker.setZIndexOffset(on ? 1000 : 0);
   }
 
-  const options = () => ({ animate: !calm });
+  const options = () => ({ animate: !calm && map.hasLayer(tiles) });
 
   /** Centers a point in the part of the map that panels do not cover. */
   function centerOn(latlng, z, pad = getPadding()) {
@@ -128,6 +129,11 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
   });
 
   return {
+    /** Call once the first view is set, so map pictures load for one place and not two. */
+    showTiles() {
+      tiles.addTo(map);
+    },
+
     setPlaces(places) {
       group.clearLayers();
       const shown = places.filter((p) => p.onMap).map((p) => {

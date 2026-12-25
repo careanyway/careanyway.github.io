@@ -162,7 +162,7 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  height: 56px;
+  min-height: 56px;
   padding: 0 4px 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -286,7 +286,7 @@ main:focus { outline: none; }
   [data-sheet="full"] :is(.near-me, .leaflet-bottom, .chips) { visibility: hidden; }
   .results-head .btn-compact { position: absolute; top: -8px; right: 16px; }
   .no-data .results-count { display: none; }
-  .no-data .sheet-tagline { color: var(--text); font-size: var(--fs-base); font-weight: 600; }
+  .no-data .sheet-tagline { color: var(--text); font-size: var(--fs-base); font-weight: 600; text-wrap: balance; }
   .has-detail .chips { display: none; }
 }
 
@@ -412,7 +412,7 @@ main:focus { outline: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .map-btn:disabled { color: var(--muted); }
 .map-btn:disabled .icon { color: var(--muted); }
-.near-me { left: 12px; bottom: calc(var(--sheet-h) + 12px); transition: bottom var(--slow) var(--ease), background-color var(--fast) ease-out; }
+.near-me { left: 12px; bottom: calc(var(--sheet-h) + 2rem); transition: bottom var(--slow) var(--ease), background-color var(--fast) ease-out; }
 .panel-toggle { display: none; }
 
 @media (min-width: 640px) {
@@ -542,7 +542,9 @@ main:focus { outline: none; }
   color: var(--muted);
   font-size: var(--fs-sm);
 }
-.footer-links { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 32px; }
+/* Wait for the list, so the footer does not jump. Without scripts it shows right away. */
+@media (scripting: enabled) { #results[aria-busy="true"] ~ .footer { visibility: hidden; } }
+.footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 32px; }
 .footer-links a { display: inline-block; padding: 8px 0; }
 @media (min-width: 640px) { .about-footer .footer-links { display: flex; column-gap: 16px; } }
 @media (min-width: 1024px) {
@@ -641,6 +643,7 @@ main:focus { outline: none; }
   color: #FFFFFF;
   font-size: var(--fs-base);
   font-weight: 700;
+  line-height: 1;
   box-shadow: var(--shadow-2);
   transition: transform var(--fast) ease-out;
 }
@@ -662,7 +665,7 @@ main:focus { outline: none; }
 .leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--hover); color: var(--text); }
 .leaflet-bar a:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 .leaflet-bar a.leaflet-disabled { background: var(--surface); color: var(--muted); opacity: .5; }
-.leaflet-container .leaflet-control-attribution { padding: 2px 8px; background: var(--surface); color: var(--muted); font-size: .75rem; }
+.leaflet-container .leaflet-control-attribution { padding: 2px 8px; background: var(--surface); color: var(--muted); font-size: min(.75rem, 16px); }
 .leaflet-container .leaflet-control-attribution a { color: var(--primary); text-decoration: underline; }
 .leaflet-bottom { bottom: var(--sheet-h); transition: bottom var(--slow) var(--ease); }
 .leaflet-right .leaflet-control-zoom { margin: 0 12px 8px 0; }
@@ -695,7 +698,7 @@ main:focus { outline: none; }
 .place:active { background: var(--hover); }
 .place.is-selected { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary), var(--shadow-1); }
 .place-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: var(--fs-sm); }
-.place-summary { max-width: 100%; overflow: hidden; color: var(--muted); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.place-summary { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: var(--fs-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .pill { display: inline-flex; align-items: center; gap: 6px; color: var(--cat); font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; padding: 2px 10px 2px 2px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--cat) 10%, var(--surface)); }
 .pill .mark { width: 22px; height: 22px; }
@@ -828,7 +831,7 @@ dialog::backdrop { background: var(--backdrop); }
   position: absolute;
   z-index: 40;
   left: 50%;
-  bottom: calc(var(--sheet-h) + 68px);
+  bottom: calc(var(--sheet-h) + 2rem + 52px);
   width: max-content;
   max-width: min(420px, calc(100vw - 32px));
   padding: 12px 16px;
