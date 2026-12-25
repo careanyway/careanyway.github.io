@@ -264,7 +264,8 @@ main:focus { outline: none; }
   border-radius: var(--r-pill);
   background: var(--border-strong);
 }
-.sheet-handle:focus-visible { outline-offset: -3px; }
+.sheet-handle:focus-visible { outline: none; }
+.sheet-handle:focus-visible::after { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 .results-head {
   display: flex;
@@ -538,9 +539,13 @@ main:focus { outline: none; }
   color: var(--muted);
   font-size: var(--fs-sm);
 }
-.footer-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.footer-links { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 32px; }
 .footer-links a { display: inline-block; padding: 8px 0; }
-@media (min-width: 1024px) { .footer { padding-inline: 24px; } }
+@media (min-width: 640px) { .about-footer .footer-links { display: flex; column-gap: 16px; } }
+@media (min-width: 1024px) {
+  .footer { padding-inline: 24px; }
+  .footer-links { display: flex; column-gap: 16px; }
+}
 
 /* 9 Category marks and chips ---------------------------------------------- */
 .mark {
@@ -599,7 +604,8 @@ main:focus { outline: none; }
 
 @media (min-width: 640px) {
   .chips { flex-wrap: wrap; padding: 12px 0 0; overflow: visible; }
-  .chip { flex: 0 1 auto; }
+  .chip { flex: 1 1 100%; }
+  .chip-label { margin-right: auto; }
 }
 
 /* 10 Map ------------------------------------------------------------------- */
@@ -607,7 +613,7 @@ main:focus { outline: none; }
 .map.leaflet-container { background: #E8EDF2; font: inherit; }
 .leaflet-container:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
 
-.leaflet-tile-pane { filter: saturate(.55) brightness(1.03) contrast(.94); }
+.leaflet-tile-pane { filter: saturate(.6) brightness(1.07); }
 
 .pin, .cluster, .you-are-here { background: none; border: 0; }
 .pin svg { position: absolute; left: 4px; bottom: 2px; transform-origin: 50% 100%; filter: drop-shadow(0 2px 3px rgb(15 23 42 / .35)); transition: transform var(--fast) ease-out; }
@@ -701,10 +707,10 @@ main:focus { outline: none; }
 
 /* 12 Place details --------------------------------------------------------- */
 .detail { background: var(--surface); }
-.detail-bar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 4px; background: var(--surface); }
+.detail-bar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 4px; border-bottom: 1px solid var(--border); background: var(--surface); }
 .detail-back { padding-inline: 12px; }
 .detail-close { display: none; }
-.detail-body { display: grid; gap: 24px; padding: 8px 16px 32px; }
+.detail-body { display: grid; gap: 24px; padding: 16px 16px 32px; }
 .detail-head { display: grid; justify-items: start; gap: 8px; }
 .detail-head h2 { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .detail-head h2:focus { outline: none; }
@@ -746,9 +752,9 @@ main:focus { outline: none; }
   }
   .detail-back { display: none; }
   .detail-close { display: grid; }
-  .detail-bar { justify-content: flex-end; gap: 4px; padding: 8px 8px 0; }
+  .detail-bar { justify-content: flex-end; gap: 4px; padding: 4px 8px; }
   .detail-share { margin: 0; }
-  .detail-body { padding: 0 24px 24px; }
+  .detail-body { padding: 16px 24px 24px; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 

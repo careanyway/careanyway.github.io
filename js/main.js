@@ -61,7 +61,7 @@ export function start(config, links) {
     getPadding: () => ({
       top: phone.matches ? 116 : 0,
       right: 0,
-      bottom: phone.matches ? sheet.coveredHeight() + 32 : 0,
+      bottom: phone.matches ? sheet.coveredHeight() + 48 : 0,
       left: desktop.matches && state.place ? 400 : 0,
     }),
   });

@@ -162,6 +162,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, getPadding }) {
       if (points.length === 1) return centerOn(points[0], 14);
       const pad = getPadding();
       pad.top += 48; // pins stand above their point
+      if (pad.bottom) pad.left += 48; // phones: keep clear of the Near me button
       const bounds = L.latLngBounds(points);
       const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 64);
       const best = map.getBoundsZoom(bounds, false, room);
