@@ -182,7 +182,7 @@ export function start(config, links) {
     $('share-results').hidden = !places.length;
     const official = shown.find((p) => p.official);
     $('source-note').hidden = !official;
-    if (official) $('source-text').textContent = t('From the U.S. government’s list of {date}. We haven’t called these places, so call before you go.', { date: formatDate(official.listDate) });
+    if (official) $('source-text').textContent = t('U.S. government list, {date}. We haven’t checked it, so call first.', { date: formatDate(official.listDate) });
     $('narrow').hidden = !places.length;
     if ($('q').value.trim() !== state.filters.q.trim()) $('q').value = state.filters.q;
     $('q-clear').hidden = !$('q').value;

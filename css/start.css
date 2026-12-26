@@ -21,19 +21,19 @@
 /* 1 Opening scene ------------------------------------------------------------- */
 .hero { position: relative; color: var(--stage-ink); }
 .stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--stage); }
-.hero-text { position: relative; z-index: 1; padding: 22px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.hero-text { position: relative; z-index: 1; padding: 28px max(var(--gut), env(safe-area-inset-right)) 0 max(var(--gut), env(safe-area-inset-left)); }
 .hero h1 { font-size: clamp(2.75rem, 13.2vw, 4.25rem); }
 :root:is(:lang(ar), :lang(ur), :lang(hi), :lang(ru), :lang(pl)) .hero h1 { font-size: clamp(2.125rem, 10vw, 3.5rem); }
-.hero-lead { max-width: 25em; margin-top: 14px; font-size: 1.125rem; line-height: 1.4; text-wrap: pretty; }
-.hero-search { max-width: 480px; margin-top: 18px; }
-.hero-search .where-label { position: static; display: block; width: auto; height: auto; margin-bottom: 6px; clip-path: none; font-weight: 600; white-space: normal; }
+.hero-lead { max-width: 25em; margin-top: 16px; font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
+.hero-search { max-width: 480px; margin-top: 24px; }
+.hero-search .where-label { position: static; display: block; width: auto; height: auto; margin-bottom: 8px; clip-path: none; font-weight: 600; white-space: normal; }
 .hero-search .near-me { display: inline-flex; align-items: center; text-decoration: none; }
 
 .window { position: relative; overflow: hidden; justify-self: center; width: min(52vw, 300px); aspect-ratio: 24 / 30.5; margin: 24px 0; background: #07121C; clip-path: url(#pin-shape); }
 .photo { position: absolute; inset: 0; }
 .window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 40%; }
 .pin-slot { display: none; }
-.promise { grid-column: 1 / -1; padding: 56px 16px; background: #07090B; color: #FFFFFF; }
+.promise { grid-column: 1 / -1; padding: 56px var(--gut); background: #07090B; color: #FFFFFF; }
 .promise .huge { max-width: 12em; margin-inline: auto; font-size: clamp(2.375rem, 7.4vw, 6rem); text-align: center; }
 .promise p:last-child { margin-top: 28px; text-align: center; }
 .promise a { color: #FFFFFF; font-size: 1.125rem; font-weight: 600; }
@@ -83,7 +83,7 @@
 @keyframes ring { from { opacity: .7; transform: scale(.08); } to { opacity: 0; transform: scale(1); } }
 .motion .ping:not(.is-on) i { animation-play-state: paused; }
 .motion .window::after { content: ""; position: absolute; inset: 0; background: rgb(3 8 13 / var(--shade, 0)); }
-.motion .promise { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; padding: 24px 16px; background: none; opacity: 0; visibility: hidden; }
+.motion .promise { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; padding: 24px var(--gut); background: none; opacity: 0; visibility: hidden; }
 .motion .promise.is-on { opacity: 1; visibility: visible; }
 .promise .word { opacity: calc(.22 + .78 * var(--lit, 1)); }
 .motion .promise p:last-child { opacity: 0; transform: translateY(12px); transition: opacity 300ms, transform 500ms var(--slide); }
@@ -100,7 +100,7 @@
 
 /* The country, in lights -------------------------------------------------------- */
 .nation { position: relative; background: #040A10; color: #FFFFFF; }
-.nation-stage { position: relative; overflow: hidden; padding: 56px 16px; }
+.nation-stage { position: relative; overflow: hidden; padding: 56px var(--gut); }
 .nation-stage canvas { display: none; width: 100%; height: min(62vw, 70vh); margin-top: 20px; }
 .nation-stage.has-dots canvas { display: block; }
 .nation-text h2 { font-weight: 400; letter-spacing: 0; }
@@ -118,7 +118,7 @@
 .motion .nation-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; }
 .motion .nation-stage canvas { position: absolute; inset: 0; display: block; height: 100%; margin: 0; }
 .motion .nation-text { position: relative; will-change: opacity; }
-.motion .nation-near { position: absolute; top: 48px; inset-inline: 16px; max-width: 9em; margin: 0; opacity: 0; transform: translateY(28px); transition: opacity 350ms, transform 700ms var(--slide); }
+.motion .nation-near { position: absolute; top: 48px; inset-inline: var(--gut); max-width: 9em; margin: 0; opacity: 0; transform: translateY(28px); transition: opacity 350ms, transform 700ms var(--slide); }
 .motion .nation-near.is-on { opacity: 1; transform: none; }
 .motion .nation-way { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .nation-way path { fill: none; stroke: #A6D8FF; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 9px #2E93E6); }
@@ -145,7 +145,7 @@
 .route-dot { position: absolute; z-index: 0; top: -70px; left: -70px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0 7px, var(--glow) 8px 11px, color-mix(in srgb, var(--glow) 45%, transparent) 12px, transparent 68%); pointer-events: none; visibility: hidden; }
 .journey > :not(.route, .route-dot) { position: relative; z-index: 1; }
 
-.stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; padding: 72px 16px 0; }
+.stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; padding: 88px var(--gut) 0; }
 .stop-media { position: relative; overflow: hidden; width: 78%; aspect-ratio: 1.15; background: #0A3357; }
 .stop:nth-of-type(even) .stop-media { justify-self: end; }
 .stop-media img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; }
@@ -155,7 +155,7 @@
 .stop h2 a::after { content: ""; position: absolute; z-index: 2; inset: 0; }
 .stop h2 a:focus-visible { outline: none; }
 .stop:has(h2 a:focus-visible) { outline: 3px solid var(--link); outline-offset: 8px; }
-.stop p { max-width: 24em; margin-top: 14px; font-size: 1.125rem; text-wrap: pretty; }
+.stop p { max-width: 24em; margin-top: 18px; font-size: 1.125rem; text-wrap: pretty; }
 .stop .go { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
 .go .icon { width: 26px; height: 26px; transition: transform 300ms var(--slide); }
 [dir="rtl"] .go .icon { transform: scaleX(-1); }
@@ -221,7 +221,7 @@
 .motion-button[hidden] { display: none; }
 
 /* 3 A wall of states -------------------------------------------------------------- */
-.wall { padding: 96px 16px 0; padding-inline-start: 56px; }
+.wall { padding: 104px var(--gut) 0; padding-inline-start: 60px; }
 .wall h2 { font-size: clamp(2.5rem, 11.5vw, 3.5rem); }
 .wall-list { display: flex; flex-wrap: wrap; gap: 0 .55em; margin-top: 26px; direction: ltr; font-size: min(1.5rem, 9.5vw); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .wall-list a { display: inline-block; padding: 5px 0; color: var(--ink); text-decoration: none; opacity: calc(.5 + .5 * var(--lit, 1)); }
@@ -237,7 +237,7 @@
 }
 
 /* 4 Languages, on a wheel that turns by itself ---------------------------------------------- */
-.tongues { overflow: hidden; margin-top: 110px; padding: 44px 16px 52px; background: #A6D8FF; color: #111111; }
+.tongues { overflow: hidden; margin-top: 120px; padding: 52px var(--gut) 60px; background: #A6D8FF; color: #111111; }
 [data-theme="dark"] .tongues { background: #111A21; color: #A6D8FF; }
 .tongues h2 { font-size: 1.25rem; letter-spacing: -.01em; }
 .tongues .translation-note { margin-top: 12px; color: inherit; }
@@ -266,15 +266,15 @@
 }
 
 /* 5 Who made it ------------------------------------------------------------------------ */
-.maker-note { display: grid; align-items: center; grid-template-columns: 112px minmax(0, 1fr); gap: 22px; max-width: 760px; margin-inline: auto; padding: 96px 16px 0; }
+.maker-note { display: grid; align-items: center; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; max-width: 760px; margin-inline: auto; padding: 104px var(--gut) 0; }
 .maker-note img { display: block; width: 100%; height: auto; clip-path: url(#pin-shape); }
 .maker-note h2 { font-size: 1.5rem; }
-.maker-note p { margin-top: 8px; text-wrap: pretty; }
+.maker-note p { margin-top: 12px; text-wrap: pretty; }
 .maker-note p a { display: inline-block; padding: 6px 0; color: var(--ink); font-weight: 600; }
 @media (min-width: 760px) { .maker-note { grid-template-columns: 170px minmax(0, 1fr); gap: 40px; padding-top: 190px; } .maker-note h2 { font-size: 2rem; } .maker-note p { font-size: 1.1875rem; } }
 
 /* 6 Arrival ------------------------------------------------------------------------------- */
-.arrive { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 110px 16px 96px; text-align: center; }
+.arrive { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 120px var(--gut) 104px; text-align: center; }
 .arrive-pin { width: 92px; height: 117px; fill: var(--road); }
 .arrive-pin .plus { fill: none; stroke: var(--ground); stroke-width: 3.5; }
 .arrive h2 { max-width: 100%; margin-top: 26px; font-size: clamp(min(2.75rem, 14vw), 9.4vw, 8rem); }
@@ -283,5 +283,5 @@
 .motion .is-here .arrive-pin { transform: none; opacity: 1; }
 @media (min-width: 760px) { .arrive { padding: 190px 24px 150px; } }
 
-.start-page .footer { position: relative; z-index: 1; padding-inline: max(16px, env(safe-area-inset-left)); background: var(--page); }
+.start-page .footer { position: relative; z-index: 1; padding-inline: max(var(--gut), env(safe-area-inset-left)); background: var(--page); }
 @media (min-width: 760px) { .start-page .footer { padding-inline: clamp(24px, 6vw, 110px); } }

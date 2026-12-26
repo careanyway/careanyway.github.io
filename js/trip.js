@@ -10,9 +10,9 @@ import { formatMiles, h, icon } from './ui.js';
 const FEET = 3.28084;
 const MILE = 1609.344;
 const MODES = [
-  { key: 'car', label: t('Drive'), google: 'driving' },
-  { key: 'foot', label: t('Walk'), google: 'walking' },
-  { key: 'bike', label: t('Bike'), google: 'bicycling' },
+  { key: 'car', label: t('Drive'), google: 'driving', apple: 'd' },
+  { key: 'foot', label: t('Walk'), google: 'walking', apple: 'w' },
+  { key: 'bike', label: t('Bike'), google: 'bicycling' }, // Apple's links that work on older iPhones have no letter for bikes
 ];
 
 // Finding the start -----------------------------------------------------------------
@@ -124,7 +124,7 @@ function time(seconds) {
 }
 
 // The panel -------------------------------------------------------------------------
-const outside = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text, h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`));
+const outside = (href, text, look) => h('a', { href, target: '_blank', rel: 'noopener', ...(look && { class: look }) }, text, h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`));
 
 /**
  * onRoute gets { line, from } to draw, or null to clear the map. onClose runs when the person closes the panel.
@@ -144,16 +144,21 @@ export function createTrip({ onRoute, onClose }) {
     h('button', { type: 'button', 'data-mode': key, 'aria-pressed': String(key === mode), onclick: () => pickMode(key) }, label)));
   const message = h('p', { class: 'trip-message', role: 'status', hidden: true });
   const result = h('div', { class: 'trip-result' });
-  const google = h('p', { class: 'trip-google' });
+  const title = h('h3', { id: 'trip-title', tabindex: '-1' }, t('Directions'));
+  const apps = h('div', { class: 'trip-apps' });
+  const bus = h('p', { class: 'trip-bus' });
   const el = h('section', { class: 'trip', 'aria-labelledby': 'trip-title' },
     h('div', { class: 'trip-head' },
-      h('h3', { id: 'trip-title' }, t('Directions')),
+      title,
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('Close directions'), onclick: () => close(true) }, icon('x'))),
+    h('p', { class: 'trip-label' }, t('Open in your maps app')),
+    apps,
+    h('p', { class: 'trip-here' }, t('Or see the way here')),
     h('form', { class: 'trip-form', onsubmit: submit },
       h('label', { for: 'trip-from' }, t('Where are you starting from?')),
       h('div', { class: 'trip-from' }, input, go),
       mine),
-    modes, message, result, google,
+    modes, message, result, bus,
     h('p', { class: 'trip-privacy' }, t('To find the way, your starting point goes to the U.S. Census Bureau and to a free OpenStreetMap route service. We never see it or keep it.')));
 
   function say(text = '', isError = false) {
@@ -162,12 +167,17 @@ export function createTrip({ onRoute, onClose }) {
     message.classList.toggle('is-error', isError);
   }
 
-  function linkGoogle() {
+  /** The links leave out the start until someone types one. Then the maps app begins from where the person is. */
+  function linkApps() {
     const to = [place.address, place.city, `${place.state || ''} ${place.zip || ''}`.trim()].filter(Boolean).join(', ');
-    const url = (travel) => `https://www.google.com/maps/dir/?${new URLSearchParams({
-      api: 1, destination: to, ...(start && !start.mine ? { origin: start.label } : {}), travelmode: travel,
-    })}`;
-    google.replaceChildren(outside(url('transit'), t('Bus and train times')), ' ', outside(url(MODES.find((m) => m.key === mode).google), t('Open in Google Maps')));
+    const from = start && !start.mine ? start.label : null;
+    const travel = MODES.find((m) => m.key === mode);
+    const link = (base, parts) => base + new URLSearchParams(Object.entries(parts).filter(([, value]) => value)).toString().replaceAll('+', '%20');
+    const google = (travelmode) => link('https://www.google.com/maps/dir/?', { api: 1, origin: from, destination: to, travelmode });
+    // Apple's newer /directions links need iOS 18.4. These open on older iPhones too, and in any browser.
+    const apple = link('https://maps.apple.com/?', { saddr: from, daddr: to, dirflg: travel.apple });
+    apps.replaceChildren(outside(google(travel.google), t('Google Maps'), 'btn'), outside(apple, t('Apple Maps'), 'btn'));
+    bus.replaceChildren(outside(google('transit'), t('Bus and train times')));
   }
 
   function clear() {
@@ -178,7 +188,7 @@ export function createTrip({ onRoute, onClose }) {
   function pickMode(key) {
     mode = key;
     for (const button of modes.children) button.setAttribute('aria-pressed', String(button.dataset.mode === key));
-    linkGoogle();
+    linkApps();
     if (start) show();
   }
 
@@ -214,11 +224,11 @@ export function createTrip({ onRoute, onClose }) {
       start = found;
       input.value = found.label;
       input.setSelectionRange(0, 0); // shows the beginning of a long address
-      linkGoogle();
+      linkApps();
       await show();
     } catch (error) {
       console.warn(error);
-      if (now === turn) say(t('Directions aren’t working right now. Try again, or open Google Maps.'), true);
+      if (now === turn) say(t('Directions aren’t working right now. Try again, or use your maps app.'), true);
     }
   }
 
@@ -235,7 +245,7 @@ export function createTrip({ onRoute, onClose }) {
       onRoute({ line: route.line, from: start.point });
     } catch (error) {
       console.warn(error);
-      if (now === turn) say(t('Directions aren’t working right now. Try again, or open Google Maps.'), true);
+      if (now === turn) say(t('Directions aren’t working right now. Try again, or use your maps app.'), true);
     }
   }
 
@@ -276,10 +286,11 @@ export function createTrip({ onRoute, onClose }) {
         say();
         if (!start && me) start = { point: me, label: t('My location'), mine: true };
         input.value = start?.label || '';
-        linkGoogle();
+        linkApps();
       }
     },
-    focus: () => input.focus(),
+    /** On a touch screen the keyboard would cover the maps buttons, so typing waits for a tap. */
+    focus: () => (matchMedia('(pointer: coarse)').matches ? title : input).focus(),
     close,
   };
 }

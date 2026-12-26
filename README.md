@@ -61,7 +61,7 @@ The start page shows a photo of you, `images/maker.webp`. Anyone can see it once
 - Every place in the country is on the map. `data/us/points.json` holds just the locations, so it stays small. Details load when someone opens a place.
 - Places that are close together share a circle with a number. `js/pins.js` does the grouping.
 - Directions work inside the site (`js/trip.js`). A street address goes to the free [Census Geocoder](https://geocoding.geo.census.gov/), and the route comes from [FOSSGIS](https://routing.openstreetmap.de/about.html). Both are free and need no key.
-- The FOSSGIS rules: one request a second at most, no heavy use, and keep the credit line under the route. The code follows them. If the site ever gets busy, ask them first or move to another service. Google Maps links always work as a backup.
+- The FOSSGIS rules: one request a second at most, no heavy use, and keep the credit line under the route. The code follows them. If the site ever gets busy, ask them first or move to another service. The Google Maps and Apple Maps buttons always work as a backup.
 - Nobody's starting address is saved, and it never goes in the page link. If you change this, update the Privacy section of `about.html`.
 
 ## The start page
