@@ -5,7 +5,7 @@ import { setUpSettings } from './settings.js';
 export const CONFIG = {
   siteName: 'Care Anyway',
   authorName: '',            // Shown on the start page and the About page. A first name is enough
-  contactEmail: '',          // Used by "Report a mistake"
+  contactEmail: 'careanyway.org@gmail.com', // Used by "Report a mistake"
   suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)
   startPlace: 'Naperville, IL',  // The area shown first. mapCenter must be the same place.
   mapCenter: [41.75, -88.16], // as in data/us/cities, so a search for the same city gives the same list
