@@ -307,5 +307,33 @@
   "Proof of income": "آمدنی کا ثبوت",
   "Your medicines": "آپ کی دوائیں",
   "Whole country": "پورا ملک",
-  "{n} places at this address": "اس پتے پر {n} مقامات"
+  "{n} places at this address": "اس پتے پر {n} مقامات",
+  "Taking new patients (we asked)": "نئے مریض لے رہے ہیں (ہم نے پوچھا)",
+  "Only shows places we’ve checked ourselves.": "صرف وہ مقامات دکھاتا ہے جن کی ہم نے خود تصدیق کی ہے۔",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": {
+    "one": "امریکی حکومت کی فہرست، {date}۔ یہاں ہم نے خود {n} مقام کی تصدیق کی ہے۔ پہلے فون کریں۔",
+    "other": "امریکی حکومت کی فہرست، {date}۔ یہاں ہم نے خود {n} مقامات کی تصدیق کی ہے۔ پہلے فون کریں۔"
+  },
+  "They told us this place is closed.": "انہوں نے ہمیں بتایا کہ یہ مقام بند ہو چکا ہے۔",
+  "First visit the same day": "پہلا معائنہ اسی دن",
+  "First visit in about {n} days": {
+    "one": "پہلا معائنہ تقریباً {n} دن میں",
+    "other": "پہلا معائنہ تقریباً {n} دنوں میں"
+  },
+  "First visit in about {n} weeks": {
+    "one": "پہلا معائنہ تقریباً {n} ہفتے میں",
+    "other": "پہلا معائنہ تقریباً {n} ہفتوں میں"
+  },
+  "First visit in about {n} months": {
+    "one": "پہلا معائنہ تقریباً {n} مہینے میں",
+    "other": "پہلا معائنہ تقریباً {n} مہینوں میں"
+  },
+  "First visit can be free without insurance": "انشورنس کے بغیر پہلا معائنہ مفت ہو سکتا ہے",
+  "First visit from {price} without insurance": "انشورنس کے بغیر پہلا معائنہ {price} سے شروع",
+  "Taking new patients": "نئے مریض لے رہے ہیں",
+  "Not taking new patients right now": "ابھی نئے مریض نہیں لے رہے",
+  "New patients go on a waiting list": "نئے مریضوں کو انتظار کی فہرست میں رکھا جاتا ہے",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "{date} کی امریکی حکومت کی فہرست سے۔ ہم نے اس مقام کی خود بھی تصدیق کی ہے۔",
+  "What they told us": "انہوں نے ہمیں کیا بتایا",
+  "This can change fast, so ask again when you call.": "یہ جلدی بدل سکتا ہے، اس لیے فون کرتے وقت دوبارہ پوچھیں۔"
 }

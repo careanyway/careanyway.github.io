@@ -307,5 +307,21 @@
   "Proof of income": "收入证明",
   "Your medicines": "您的药物",
   "Whole country": "全国",
-  "{n} places at this address": "此地址有 {n} 个地点"
+  "{n} places at this address": "此地址有 {n} 个地点",
+  "Taking new patients (we asked)": "接收新患者（我们问过）",
+  "Only shows places we’ve checked ourselves.": "只显示我们亲自核实过的地点。",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": "美国政府名单，{date}。我们亲自核实了其中 {n} 个地点。请先致电。",
+  "They told us this place is closed.": "对方告诉我们此地点已关闭。",
+  "First visit the same day": "首次就诊可当天安排",
+  "First visit in about {n} days": "首次就诊约需等 {n} 天",
+  "First visit in about {n} weeks": "首次就诊约需等 {n} 周",
+  "First visit in about {n} months": "首次就诊约需等 {n} 个月",
+  "First visit can be free without insurance": "没有保险时，首次就诊可能免费",
+  "First visit from {price} without insurance": "没有保险时，首次就诊 {price} 起",
+  "Taking new patients": "接收新患者",
+  "Not taking new patients right now": "目前不接收新患者",
+  "New patients go on a waiting list": "新患者需要排队等候",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "来自日期为 {date} 的美国政府名单。我们也亲自核实了此地点。",
+  "What they told us": "对方告诉我们的信息",
+  "This can change fast, so ask again when you call.": "情况可能很快变化，致电时请再问一次。"
 }

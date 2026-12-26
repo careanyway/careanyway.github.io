@@ -3,7 +3,7 @@
 import { emptyFilters } from './filters.js';
 
 const SETS = ['category', 'service', 'language', 'cost'];
-const FLAGS = { walkIns: 'walkins', recent: 'recent', longHours: 'longhours', noSchools: 'noschools' };
+const FLAGS = { walkIns: 'walkins', recent: 'recent', longHours: 'longhours', noSchools: 'noschools', newPatients: 'newpatients' };
 
 export function readUrl(search = location.search) {
   const params = new URLSearchParams(search);

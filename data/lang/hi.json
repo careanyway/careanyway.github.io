@@ -307,5 +307,33 @@
   "Proof of income": "आय का सबूत",
   "Your medicines": "आपकी दवाएँ",
   "Whole country": "पूरा देश",
-  "{n} places at this address": "इस पते पर {n} जगहें"
+  "{n} places at this address": "इस पते पर {n} जगहें",
+  "Taking new patients (we asked)": "नए मरीज़ ले रहे हैं (हमने पूछा)",
+  "Only shows places we’ve checked ourselves.": "सिर्फ़ वे जगहें दिखाता है जिनकी जाँच हमने खुद की है।",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": {
+    "one": "अमेरिकी सरकार की सूची, {date}। यहाँ की {n} जगह की जाँच हमने खुद की है। पहले फ़ोन करें।",
+    "other": "अमेरिकी सरकार की सूची, {date}। यहाँ की {n} जगहों की जाँच हमने खुद की है। पहले फ़ोन करें।"
+  },
+  "They told us this place is closed.": "उन्होंने हमें बताया कि यह जगह बंद हो गई है।",
+  "First visit the same day": "पहली विज़िट उसी दिन",
+  "First visit in about {n} days": {
+    "one": "पहली विज़िट लगभग {n} दिन में",
+    "other": "पहली विज़िट लगभग {n} दिनों में"
+  },
+  "First visit in about {n} weeks": {
+    "one": "पहली विज़िट लगभग {n} हफ़्ते में",
+    "other": "पहली विज़िट लगभग {n} हफ़्तों में"
+  },
+  "First visit in about {n} months": {
+    "one": "पहली विज़िट लगभग {n} महीने में",
+    "other": "पहली विज़िट लगभग {n} महीनों में"
+  },
+  "First visit can be free without insurance": "बिना बीमा के पहली विज़िट मुफ़्त हो सकती है",
+  "First visit from {price} without insurance": "बिना बीमा के पहली विज़िट {price} से शुरू",
+  "Taking new patients": "नए मरीज़ ले रहे हैं",
+  "Not taking new patients right now": "अभी नए मरीज़ नहीं ले रहे हैं",
+  "New patients go on a waiting list": "नए मरीज़ों को प्रतीक्षा सूची में रखा जाता है",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "{date} की अमेरिकी सरकार की सूची से। हमने इस जगह की खुद भी जाँच की है।",
+  "What they told us": "उन्होंने हमें क्या बताया",
+  "This can change fast, so ask again when you call.": "यह जल्दी बदल सकता है, इसलिए फ़ोन करते समय फिर से पूछें।"
 }

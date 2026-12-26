@@ -1,7 +1,7 @@
 // Builds the pieces of the page. Text from the data file is only ever added as text,
 // never as HTML, so a typo in a listing cannot break the page.
 import { categoryFor } from './categories.js';
-import { fold } from './data.js';
+import { checkOf, fold } from './data.js';
 import { COST_LABELS } from './filters.js';
 import { formatDate, lang, number, t, tn } from './i18n.js';
 import { HRSA_ABOUT } from './national.js';
@@ -100,7 +100,32 @@ const siteNotes = (p) => [
   p.setting === 'school' && t('In a school. May only see students.'),
   p.setting === 'mobile' && t('Mobile clinic. Call to ask where it will be.'),
   p.seasonal && t('Open only part of the year.'),
+  p.closed && t('They told us this place is closed.'),
 ].filter(Boolean);
+
+function waitText(days) {
+  if (!Number.isFinite(days)) return '';
+  if (days === 0) return t('First visit the same day');
+  if (days < 14) return tn('First visit in about {n} days', days);
+  if (days < 60) return tn('First visit in about {n} weeks', Math.round(days / 7));
+  return tn('First visit in about {n} months', Math.round(days / 30));
+}
+
+function lowestCost(dollars) {
+  if (!Number.isFinite(dollars)) return '';
+  return dollars === 0 ? t('First visit can be free without insurance')
+    : t('First visit from {price} without insurance', { price: `$${number(dollars)}` });
+}
+
+/** The answers that matter most, from our own call: new patients, the wait, and the price. */
+function whatTheySaid(p) {
+  if (p.closed) return {};
+  return {
+    patients: { yes: t('Taking new patients'), no: t('Not taking new patients right now'), waitlist: t('New patients go on a waiting list') }[p.new_patients],
+    wait: waitText(p.wait_days),
+    cost: lowestCost(p.lowest_cost),
+  };
+}
 
 const categoryPill = (c) =>
   h('span', { class: 'pill', style: categoryStyle(c) }, categoryMark(c), t(c.short || c.label));
@@ -122,6 +147,8 @@ export const formatMiles = (miles) =>
 
 /** Names and addresses stay in English, and screen readers should say them that way. */
 const english = lang === 'en' ? null : 'en';
+/** Kept left to right, or Arabic and Urdu would move the street number to the other end. */
+const addressText = (text) => h('bdi', { dir: 'ltr', lang: english }, text);
 
 /** The list. Each row is a real link, so it works with the keyboard and can be shared. */
 export function renderList(el, places, { selectedId, distances, numbered, showKind, hrefFor, onSelect, onDirections }) {
@@ -130,6 +157,8 @@ export function renderList(el, places, { selectedId, distances, numbered, showKi
     const summary = !p.official && (p.cost_info || p.who_qualifies);
     const notes = siteNotes(p);
     const call = phoneHref(p.phone);
+    const check = checkOf(p);
+    const said = check && !check.isStale ? whatTheySaid(p) : {};
     return h('li', { class: `place${numbered ? ' has-no' : ''}${p.id === selectedId ? ' is-selected' : ''}`, 'data-id': p.id },
       numbered && h('span', { class: 'place-no' }, String(i + 1)),
       h('h3', { class: 'place-name' }, h('a', {
@@ -143,11 +172,12 @@ export function renderList(el, places, { selectedId, distances, numbered, showKi
         },
       }, p.name)),
       miles != null && h('p', { class: 'place-miles' }, formatMiles(miles)),
-      h('p', { class: 'place-address', lang: english }, fullAddress(p)),
+      h('p', { class: 'place-address' }, addressText(fullAddress(p))),
+      h('p', { class: 'place-said' }, [said.patients, said.wait].filter(Boolean).join(' · ')),
       summary && h('p', { class: 'place-summary' }, summary),
       notes.length > 0 && h('p', { class: 'place-note' }, notes.join(' ')),
-      showKind && h('div', { class: 'place-kind' }, categoryPill(categoryFor(p.category)),
-        p.official ? h('span', { class: 'from-list' }, t('Official list')) : badge(p)),
+      (showKind || check) && h('div', { class: 'place-kind' }, showKind && categoryPill(categoryFor(p.category)),
+        check ? badge(check) : h('span', { class: 'from-list' }, t('Official list'))),
       h('div', { class: 'place-acts' },
         call && h('a', { class: 'btn btn-call place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
           t('Call {phone}', { phone: unbroken(p.phone) })),
@@ -204,14 +234,17 @@ const outsideLink = (href, text) => h('a', { href, target: '_blank', rel: 'noope
 
 /** What we can honestly say about a place from the official list. */
 function officialSections(p) {
-  const notes = [...siteNotes(p), p.setting === 'hospital' && t('At a hospital.')].filter(Boolean);
+  const notes = [...siteNotes({ ...p, closed: false }), p.setting === 'hospital' && t('At a hospital.')].filter(Boolean);
   const hours = p.hours_per_week ? `${tn('Open about {n} hours a week.', p.hours_per_week)} ` : '';
   return [
     section(t('Before you go'), bullets(notes)),
-    section(t('Hours'), paragraph(hours + t('The list doesn’t say which days or times, so call before you go.'))),
+    section(t('Hours'), paragraph(p.hours || hours + t('The list doesn’t say which days or times, so call before you go.'))),
+    section(t('Who qualifies'), paragraph(p.who_qualifies)),
     section(t('Cost'), h('p', {}, t('What you pay depends on your income and family size. They have to see everyone, even people who can’t pay.'), ' ',
-      outsideLink(HRSA_ABOUT, t('How health centers work')))),
-    section(t('Services'), paragraph(t('Health centers do medical, dental, mental health, and other care. Not every location does everything, so ask what this one does.'))),
+      outsideLink(HRSA_ABOUT, t('How health centers work'))), paragraph(p.cost_info)),
+    section(t('Languages'), paragraph(p.languages.join(', '))),
+    section(t('Walk-ins and appointments'), paragraph(WALK_INS[p.walk_ins]), paragraph(APPOINTMENT[p.appointment_required])),
+    section(t('Services'), bullets(p.services), paragraph(t('Health centers do medical, dental, mental health, and other care. Not every location does everything, so ask what this one does.'))),
     section(t('What to ask when you call'), bullets([
       t('Are you taking new patients? How soon can I be seen?'),
       t('What will it cost with my income? Is there a sliding fee?'),
@@ -225,6 +258,8 @@ function officialSections(p) {
 export function renderDetail(el, place, { miles, from, reportHref, trip, onClose, onShare, onDirections, onCopy }) {
   if (!place) return el.replaceChildren();
   const address = fullAddress(place);
+  const check = checkOf(place);
+  const said = check ? Object.values(whatTheySaid(place)).filter(Boolean) : [];
 
   return el.replaceChildren(
     h('div', { class: 'detail-bar' },
@@ -235,17 +270,20 @@ export function renderDetail(el, place, { miles, from, reportHref, trip, onClose
       h('header', { class: 'detail-head' },
         !place.official && categoryPill(categoryFor(place.category)),
         h('h2', { id: 'detail-name', tabindex: '-1', lang: english }, place.name),
-        address && h('p', { class: 'detail-address' }, h('span', { lang: english }, address), ' ',
+        place.closed && h('p', { class: 'place-note' }, t('They told us this place is closed.')),
+        address && h('p', { class: 'detail-address' }, addressText(address), ' ',
           h('button', { type: 'button', class: 'text-btn', onclick: () => onCopy(address) }, t('Copy address'))),
         miles != null && h('p', { class: 'detail-miles' }, from(formatMiles(miles))),
-        !place.official && h('div', { class: 'detail-verified' }, badge(place, verifiedText(place)), place.isStale && h('span', {}, verifiedText(place)))),
+        check && h('div', { class: 'detail-verified' }, badge(check, verifiedText(check)), check.isStale && h('span', {}, verifiedText(check)))),
       h('div', { class: 'actions' },
         actionLink(t('Call {phone}', { phone: unbroken(place.phone) }), phoneHref(place.phone), true),
         place.onMap && h('button', { type: 'button', class: 'btn action-go', 'aria-expanded': String(Boolean(trip)), onclick: onDirections }, t('Directions')),
         actionLink(t('Website'), place.website)),
       trip,
+      said.length > 0 && section(t('What they told us'), bullets(said), paragraph(t('This can change fast, so ask again when you call.'))),
       place.official && h('p', { class: 'detail-source' }, h('span', {},
-        t('From the U.S. government’s list of {date}. We haven’t checked this place ourselves, so call first.', { date: formatDate(place.listDate) }),
+        check ? t('From the U.S. government’s list of {date}. We’ve checked this place ourselves too.', { date: formatDate(place.listDate) })
+          : t('From the U.S. government’s list of {date}. We haven’t checked this place ourselves, so call first.', { date: formatDate(place.listDate) }),
         place.isStale && ` ${t('This copy of the list is getting old.')}`)),
       ...(place.official ? officialSections(place) : [
         section(t('Hours'), paragraph(place.hours)),

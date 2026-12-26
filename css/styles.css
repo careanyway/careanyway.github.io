@@ -390,6 +390,8 @@ input::-webkit-search-cancel-button { display: none; }
 .leader { flex: 1; min-width: 20px; height: 3px; margin-inline: 6px; background: radial-gradient(circle, var(--soft) 1px, transparent 1.4px) 0 100% / 6px 3px repeat-x; }
 .place-miles { font-weight: 700; line-height: 1.4; white-space: nowrap; }
 .place-summary { display: -webkit-box; overflow: hidden; margin-top: 4px; font-size: var(--small); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.place-said { margin-top: 6px; text-wrap: balance; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.place-said:empty { display: none; }
 .place-note { margin-top: 4px; color: var(--caution); font-size: 1rem; font-weight: 600; line-height: 1.35; }
 .place-kind { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: var(--small); }
 .place-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }

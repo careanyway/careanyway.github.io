@@ -342,5 +342,41 @@
     "few": "{n} miejsca pod tym adresem",
     "many": "{n} miejsc pod tym adresem",
     "other": "{n} miejsca pod tym adresem"
-  }
+  },
+  "Taking new patients (we asked)": "Przyjmuje nowych pacjentów (pytaliśmy)",
+  "Only shows places we’ve checked ourselves.": "Pokazuje tylko miejsca, które sami sprawdziliśmy.",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": {
+    "one": "Lista rządu USA, {date}. Sami sprawdziliśmy tu {n} miejsce. Najpierw zadzwoń.",
+    "few": "Lista rządu USA, {date}. Sami sprawdziliśmy tu {n} miejsca. Najpierw zadzwoń.",
+    "many": "Lista rządu USA, {date}. Sami sprawdziliśmy tu {n} miejsc. Najpierw zadzwoń.",
+    "other": "Lista rządu USA, {date}. Sami sprawdziliśmy tu {n} miejsca. Najpierw zadzwoń."
+  },
+  "They told us this place is closed.": "Powiedziano nam, że to miejsce jest zamknięte.",
+  "First visit the same day": "Pierwsza wizyta tego samego dnia",
+  "First visit in about {n} days": {
+    "one": "Pierwsza wizyta za około {n} dzień",
+    "few": "Pierwsza wizyta za około {n} dni",
+    "many": "Pierwsza wizyta za około {n} dni",
+    "other": "Pierwsza wizyta za około {n} dnia"
+  },
+  "First visit in about {n} weeks": {
+    "one": "Pierwsza wizyta za około {n} tydzień",
+    "few": "Pierwsza wizyta za około {n} tygodnie",
+    "many": "Pierwsza wizyta za około {n} tygodni",
+    "other": "Pierwsza wizyta za około {n} tygodnia"
+  },
+  "First visit in about {n} months": {
+    "one": "Pierwsza wizyta za około {n} miesiąc",
+    "few": "Pierwsza wizyta za około {n} miesiące",
+    "many": "Pierwsza wizyta za około {n} miesięcy",
+    "other": "Pierwsza wizyta za około {n} miesiąca"
+  },
+  "First visit can be free without insurance": "Pierwsza wizyta bez ubezpieczenia może być bezpłatna",
+  "First visit from {price} without insurance": "Pierwsza wizyta bez ubezpieczenia od {price}",
+  "Taking new patients": "Przyjmuje nowych pacjentów",
+  "Not taking new patients right now": "Obecnie nie przyjmuje nowych pacjentów",
+  "New patients go on a waiting list": "Nowi pacjenci trafiają na listę oczekujących",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "Z listy rządu USA z dnia {date}. Sami też sprawdziliśmy to miejsce.",
+  "What they told us": "Co nam powiedziano",
+  "This can change fast, so ask again when you call.": "To może się szybko zmienić, więc zapytaj ponownie, gdy zadzwonisz."
 }

@@ -307,5 +307,21 @@
   "Proof of income": "収入の証明",
   "Your medicines": "飲んでいる薬",
   "Whole country": "全国",
-  "{n} places at this address": "この住所に{n}か所"
+  "{n} places at this address": "この住所に{n}か所",
+  "Taking new patients (we asked)": "新しい患者を受け付け中（確認済み）",
+  "Only shows places we’ve checked ourselves.": "私たちが確認した施設だけを表示します。",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": "米国政府のリスト（{date}）。このうち{n}か所は私たちが確認しました。先に電話してください。",
+  "They told us this place is closed.": "この施設は閉まったと聞いています。",
+  "First visit the same day": "初診は当日可能",
+  "First visit in about {n} days": "初診まで約{n}日",
+  "First visit in about {n} weeks": "初診まで約{n}週間",
+  "First visit in about {n} months": "初診まで約{n}か月",
+  "First visit can be free without insurance": "保険がなくても初診が無料になる場合があります",
+  "First visit from {price} without insurance": "保険がない場合の初診は{price}から",
+  "Taking new patients": "新しい患者を受け付け中",
+  "Not taking new patients right now": "現在、新しい患者は受け付けていません",
+  "New patients go on a waiting list": "新しい患者は順番待ちになります",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "{date}付の米国政府のリストによる情報です。この施設は私たちも確認しました。",
+  "What they told us": "施設から聞いたこと",
+  "This can change fast, so ask again when you call.": "すぐに変わることがあるので、電話のときにもう一度聞いてください。"
 }

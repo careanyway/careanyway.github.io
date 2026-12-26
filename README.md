@@ -173,7 +173,34 @@ Here is a **fake** example that shows every field. Do not publish it.
 | `last_verified` | Yes | The date you checked, as year-month-day |
 | `verified_by` | Yes | `phone`, `email`, or `website` |
 
+| `new_patients` | If known | `yes`, `no`, or `waitlist` |
+| `wait_days` | If known | Days until a new patient can be seen, as a number: `0` for the same day, `14` for two weeks |
+| `lowest_cost` | If known | The lowest price of a first visit without insurance, in dollars, as a number: `20` |
+
 If you do not know something, leave the field out. The page skips it. Do not guess.
+
+### Add what a clinic on the government list told you
+
+If the place is already on the map, do not add it again. Use its official ID, which is in the last column of the call sheet, and write only what you found out. The site joins it to the place that is already there and shows the date you called. **These answers are made up:**
+
+```json
+[
+  {
+    "id": "IL-H80-000000",
+    "new_patients": "yes",
+    "wait_days": 14,
+    "lowest_cost": 20,
+    "hours": "Monday to Friday, 8 am to 5 pm",
+    "languages": ["English", "Spanish"],
+    "last_verified": "2026-01-31",
+    "verified_by": "phone"
+  }
+]
+```
+
+Only `id`, `last_verified`, and `verified_by` are needed. If something on the government list is wrong, add the right `phone`, or the right `address` with its `lat` and `lng`, and yours is shown instead. If they say the place has closed for good, add `"closed": true`.
+
+After 90 days the new patient, wait, and cost answers leave the list, and the place says it may be out of date. When you add your first one, change "None yet" on the About page.
 
 ### Get the latitude and longitude
 

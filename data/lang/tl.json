@@ -328,5 +328,33 @@
   "{n} places at this address": {
     "one": "{n} lugar sa address na ito",
     "other": "{n} lugar sa address na ito"
-  }
+  },
+  "Taking new patients (we asked)": "Tumatanggap ng bagong pasyente (tinanong namin)",
+  "Only shows places we’ve checked ourselves.": "Ipinapakita lang ang mga lugar na kami mismo ang sumuri.",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": {
+    "one": "Listahan ng gobyerno ng U.S., {date}. Kami mismo ang sumuri sa {n} lugar dito. Tumawag muna.",
+    "other": "Listahan ng gobyerno ng U.S., {date}. Kami mismo ang sumuri sa {n} na lugar dito. Tumawag muna."
+  },
+  "They told us this place is closed.": "Sinabi nila sa amin na sarado na ang lugar na ito.",
+  "First visit the same day": "Unang pagbisita sa araw ding iyon",
+  "First visit in about {n} days": {
+    "one": "Unang pagbisita sa loob ng mga {n} araw",
+    "other": "Unang pagbisita sa loob ng mga {n} araw"
+  },
+  "First visit in about {n} weeks": {
+    "one": "Unang pagbisita sa loob ng mga {n} linggo",
+    "other": "Unang pagbisita sa loob ng mga {n} linggo"
+  },
+  "First visit in about {n} months": {
+    "one": "Unang pagbisita sa loob ng mga {n} buwan",
+    "other": "Unang pagbisita sa loob ng mga {n} buwan"
+  },
+  "First visit can be free without insurance": "Maaaring libre ang unang pagbisita kahit walang insurance",
+  "First visit from {price} without insurance": "Unang pagbisita mula {price} kung walang insurance",
+  "Taking new patients": "Tumatanggap ng bagong pasyente",
+  "Not taking new patients right now": "Hindi tumatanggap ng bagong pasyente sa ngayon",
+  "New patients go on a waiting list": "Inilalagay sa waiting list ang mga bagong pasyente",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "Mula sa listahan ng gobyerno ng U.S. na may petsang {date}. Kami mismo ay nagsuri rin sa lugar na ito.",
+  "What they told us": "Ang sinabi nila sa amin",
+  "This can change fast, so ask again when you call.": "Maaari itong magbago agad, kaya magtanong ulit kapag tumawag ka."
 }

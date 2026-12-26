@@ -8,6 +8,9 @@ const DIR = 'data/us/';
 const DAY = 24 * 60 * 60 * 1000;
 let staleDays = 90;
 export const setStaleDays = (days) => { staleDays = days; };
+let loadChecks = async () => new Map();
+/** Tells this file where to find what we learned by calling places on the list. */
+export const setChecks = (loader) => { loadChecks = loader; };
 
 export const HRSA_ABOUT = 'https://bphc.hrsa.gov/about-health-centers/what-health-center';
 const HRSA_FINDER = 'https://findahealthcenter.hrsa.gov/';
@@ -42,10 +45,12 @@ const built = new Map();
 export async function loadState(code) {
   if (built.has(code)) return built.get(code);
   const { date, state, fields, orgs, sites } = await load(`sites/${code}.json`);
+  const checks = await loadChecks();
   const listDate = parseDate(date);
   const isStale = (Date.now() - listDate) / DAY > staleDays + 1;
   const places = sites.map((row, index) => {
-    const site = Object.fromEntries(fields.map((key, i) => [key, row[i]]));
+    const listed = Object.fromEntries(fields.map((key, i) => [key, row[i]]));
+    const site = { ...listed, services: [], languages: [], accepts: [], ...checks.get(listed.id) };
     return {
       ...site,
       index,
@@ -57,9 +62,6 @@ export async function loadState(code) {
       listDate,
       isStale,
       source_url: HRSA_FINDER,
-      services: [],
-      languages: [],
-      accepts: [],
       cost: ['sliding'],
       searchText: fold([site.name, site.address, site.city, site.zip].join(' ')),
     };

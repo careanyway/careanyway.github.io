@@ -307,5 +307,21 @@
   "Proof of income": "Giấy tờ chứng minh thu nhập",
   "Your medicines": "Thuốc của bạn",
   "Whole country": "Cả nước",
-  "{n} places at this address": "{n} địa điểm tại địa chỉ này"
+  "{n} places at this address": "{n} địa điểm tại địa chỉ này",
+  "Taking new patients (we asked)": "Đang nhận bệnh nhân mới (chúng tôi đã hỏi)",
+  "Only shows places we’ve checked ourselves.": "Chỉ hiện những nơi chúng tôi đã tự kiểm tra.",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": "Danh sách của chính phủ Hoa Kỳ, {date}. Chúng tôi đã tự kiểm tra {n} nơi ở đây. Hãy gọi trước.",
+  "They told us this place is closed.": "Họ cho chúng tôi biết nơi này đã đóng cửa.",
+  "First visit the same day": "Khám lần đầu ngay trong ngày",
+  "First visit in about {n} days": "Khám lần đầu sau khoảng {n} ngày",
+  "First visit in about {n} weeks": "Khám lần đầu sau khoảng {n} tuần",
+  "First visit in about {n} months": "Khám lần đầu sau khoảng {n} tháng",
+  "First visit can be free without insurance": "Khám lần đầu có thể miễn phí nếu không có bảo hiểm",
+  "First visit from {price} without insurance": "Khám lần đầu từ {price} nếu không có bảo hiểm",
+  "Taking new patients": "Đang nhận bệnh nhân mới",
+  "Not taking new patients right now": "Hiện không nhận bệnh nhân mới",
+  "New patients go on a waiting list": "Bệnh nhân mới được đưa vào danh sách chờ",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "Theo danh sách của chính phủ Hoa Kỳ ngày {date}. Chúng tôi cũng đã tự kiểm tra nơi này.",
+  "What they told us": "Họ cho chúng tôi biết",
+  "This can change fast, so ask again when you call.": "Thông tin này có thể thay đổi nhanh, nên hãy hỏi lại khi gọi."
 }

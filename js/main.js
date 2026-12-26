@@ -1,11 +1,11 @@
 // Runs the map page: works out which area to show, loads its places, and keeps the list, map,
 // filters, and web address in step with each other.
 import { CATEGORIES } from './categories.js';
-import { loadPlaces } from './data.js';
+import { checkOf, loadPlaces } from './data.js';
 import { applyFilters, choices, emptyFilters, extraFilterCount } from './filters.js';
 import { formatDate, number, t, tn } from './i18n.js';
 import { createMap } from './map.js';
-import { loadNear, loadPoints, loadState, loadSummary, locate, setStaleDays } from './national.js';
+import { loadNear, loadPoints, loadState, loadSummary, locate, setChecks, setStaleDays } from './national.js';
 import { findMe, milesBetween } from './near.js';
 import { createSheet } from './sheet.js';
 import { createTrip } from './trip.js';
@@ -33,6 +33,7 @@ export function start(config, links) {
   const siteTitle = document.title;
 
   setStaleDays(config.staleAfterDays);
+  setChecks(async () => (await loadOurs()).checks);
   $('sample-banner').hidden = !state.sample;
 
   const sheet = createSheet({
@@ -97,7 +98,7 @@ export function start(config, links) {
 
   // Drawing -------------------------------------------------------------------
   const findPlace = (id) => places.find((p) => p.id === id) || outside.get(id);
-  const filtered = () => Boolean(state.filters.q.trim() || state.filters.noSchools || state.filters.longHours
+  const filtered = () => Boolean(state.filters.q.trim() || state.filters.noSchools || state.filters.longHours || state.filters.newPatients
     || state.filters.category.size || extraFilterCount(state.filters));
   function countText(n) {
     if (!area) return tn('{n} places', n);
@@ -138,7 +139,7 @@ export function start(config, links) {
   function render({ fit = false } = {}) {
     const far = (p) => distances?.get(p.id) ?? Infinity;
     shown = applyFilters(places, state.filters);
-    const last = (p) => Number(p.setting === 'school'); // many see students only, so they should not be the first call
+    const last = (p) => Number(p.setting === 'school') + 2 * Number(Boolean(p.closed)); // many schools see students only, so they should not be the first call
     if (distances) shown.sort((a, b) => last(a) - last(b) || far(a) - far(b) || a.name.localeCompare(b.name));
     else if (area?.region) shown.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
     else shown.sort((a, b) => a.name.localeCompare(b.name));
@@ -149,6 +150,7 @@ export function start(config, links) {
     const kinds = CATEGORIES.filter((c) => state.filters.category.has(c.key) || places.some((p) => p.category === c.key));
     const schools = applyFilters(places, state.filters, 'noSchools').filter((p) => p.setting === 'school').length;
     const longHours = applyFilters(places, state.filters, 'longHours').filter((p) => p.hours_per_week >= 40).length;
+    const open = applyFilters(places, { ...state.filters, newPatients: true }).length;
     ui.renderChips($('chips'), [
       ...(kinds.length > 1 || state.filters.category.size ? kinds : []).map((c) => ({
         key: c.key,
@@ -159,6 +161,14 @@ export function start(config, links) {
         on: state.filters.category.has(c.key),
         onToggle: () => toggleFilter('category', c.key, !state.filters.category.has(c.key)),
       })),
+      ...(open || state.filters.newPatients ? [{
+        key: 'new-patients',
+        label: t('Taking new patients (we asked)'),
+        title: t('Only shows places we’ve checked ourselves.'),
+        count: open,
+        on: state.filters.newPatients,
+        onToggle: () => toggleFilter('newPatients', '1', !state.filters.newPatients),
+      }] : []),
       ...(schools || state.filters.noSchools ? [{
         key: 'no-schools',
         label: t('Hide school sites'),
@@ -182,7 +192,13 @@ export function start(config, links) {
     $('share-results').hidden = !places.length;
     const official = shown.find((p) => p.official);
     $('source-note').hidden = !official;
-    if (official) $('source-text').textContent = t('U.S. government list, {date}. We haven’t checked it, so call first.', { date: formatDate(official.listDate) });
+    if (official) {
+      const checked = shown.filter((p) => p.official && checkOf(p)).length;
+      const date = formatDate(official.listDate);
+      $('source-text').textContent = checked
+        ? tn('U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.', checked, { date })
+        : t('U.S. government list, {date}. We haven’t checked it, so call first.', { date });
+    }
     $('narrow').hidden = !places.length;
     if ($('q').value.trim() !== state.filters.q.trim()) $('q').value = state.filters.q;
     $('q-clear').hidden = !$('q').value;
@@ -292,11 +308,12 @@ export function start(config, links) {
   }
 
   // Which area to show --------------------------------------------------------
-  let ownPlaces; // the list we check ourselves
-  const loadOwn = async () => {
-    ownPlaces ??= await loadPlaces(state.sample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
-    return ownPlaces;
-  };
+  let ours; // what we checked ourselves
+  async function loadOurs() {
+    ours ??= await loadPlaces(state.sample ? 'data/sample-places.json' : 'data/places.json', config.staleAfterDays);
+    return ours;
+  }
+  const loadOwn = async () => (await loadOurs()).own;
 
   async function around(point, rest) {
     const { places: found, distances: miles, radius } = await loadNear(point, await loadOwn());
@@ -378,8 +395,8 @@ export function start(config, links) {
     document.title = area?.label ? `${area.region ? t('Health centers in {area}', { area: area.label }) : t('Health care near {area}', { area: area.label })} | ${config.siteName}` : siteTitle;
     ui.renderFilterForm($('filters-form'), {
       categories: CATEGORIES.filter((c) => places.some((p) => p.category === c.key)),
-      services: choices(places, 'services'),
-      languages: choices(places, 'languages'),
+      services: choices(places.filter((p) => !p.official), 'services'),
+      languages: choices(places.filter((p) => !p.official), 'languages'),
       hasOwn: places.some((p) => !p.official),
       days: config.staleAfterDays,
       onChange: toggleFilter,
@@ -474,8 +491,8 @@ export function start(config, links) {
   }
 
   function clearExtras() {
-    const { q, category, noSchools, longHours } = state.filters;
-    state.filters = { ...emptyFilters(), q, noSchools, longHours, category: phone.matches ? new Set() : category };
+    const { q, category, noSchools, longHours, newPatients } = state.filters;
+    state.filters = { ...emptyFilters(), q, noSchools, longHours, newPatients, category: phone.matches ? new Set() : category };
     filtersChanged();
   }
 

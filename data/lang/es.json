@@ -328,5 +328,33 @@
   "{n} places at this address": {
     "one": "{n} lugar en esta dirección",
     "other": "{n} lugares en esta dirección"
-  }
+  },
+  "Taking new patients (we asked)": "Acepta pacientes nuevos (preguntamos)",
+  "Only shows places we’ve checked ourselves.": "Solo muestra lugares que verificamos nosotros mismos.",
+  "U.S. government list, {date}. We’ve checked {n} places here ourselves. Call first.": {
+    "one": "Lista del gobierno de EE. UU., {date}. Verificamos {n} lugar de aquí. Llame primero.",
+    "other": "Lista del gobierno de EE. UU., {date}. Verificamos {n} lugares de aquí. Llame primero."
+  },
+  "They told us this place is closed.": "Nos dijeron que este lugar está cerrado.",
+  "First visit the same day": "Primera visita el mismo día",
+  "First visit in about {n} days": {
+    "one": "Primera visita en alrededor de {n} día",
+    "other": "Primera visita en alrededor de {n} días"
+  },
+  "First visit in about {n} weeks": {
+    "one": "Primera visita en alrededor de {n} semana",
+    "other": "Primera visita en alrededor de {n} semanas"
+  },
+  "First visit in about {n} months": {
+    "one": "Primera visita en alrededor de {n} mes",
+    "other": "Primera visita en alrededor de {n} meses"
+  },
+  "First visit can be free without insurance": "La primera visita puede ser gratis sin seguro médico",
+  "First visit from {price} without insurance": "Primera visita desde {price} sin seguro médico",
+  "Taking new patients": "Acepta pacientes nuevos",
+  "Not taking new patients right now": "No acepta pacientes nuevos por ahora",
+  "New patients go on a waiting list": "Los pacientes nuevos pasan a una lista de espera",
+  "From the U.S. government’s list of {date}. We’ve checked this place ourselves too.": "De la lista del gobierno de EE. UU. con fecha del {date}. También verificamos este lugar nosotros mismos.",
+  "What they told us": "Lo que nos dijeron",
+  "This can change fast, so ask again when you call.": "Esto puede cambiar rápido, así que vuelva a preguntar cuando llame."
 }

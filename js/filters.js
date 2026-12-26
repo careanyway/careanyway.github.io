@@ -1,5 +1,5 @@
 // Search and filter rules. Groups combine with AND; choices inside a group combine with OR.
-import { fold } from './data.js';
+import { checkOf, fold } from './data.js';
 
 export const emptyFilters = () => ({
   q: '',
@@ -10,11 +10,14 @@ export const emptyFilters = () => ({
   walkIns: false,
   recent: false,
   longHours: false,
+  newPatients: false,
   noSchools: false,
 });
 
 export const COST_LABELS = { free: 'Free', sliding: 'Sliding scale' };
 
+/** Checked by us, and not too long ago. */
+const isFresh = (p) => checkOf(p)?.isStale === false;
 const anyOf = (values, chosen) => values.some((v) => chosen.has(fold(v)));
 
 const RULES = {
@@ -24,7 +27,8 @@ const RULES = {
   language: (p, f) => anyOf(p.languages, f.language),
   cost: (p, f) => anyOf(p.cost, f.cost),
   walkIns: (p) => p.walk_ins === 'yes',
-  recent: (p) => !p.official && !p.isStale,
+  recent: isFresh,
+  newPatients: (p) => p.new_patients === 'yes' && !p.closed && isFresh(p),
   longHours: (p) => p.hours_per_week >= 40,
   noSchools: (p) => p.setting !== 'school',
 };

@@ -21,7 +21,7 @@ const plural = new Intl.PluralRules(locale);
 export function tn(key, n, vars = {}) {
   const entry = words[key];
   const text = typeof entry === 'object' ? entry[plural.select(n)] || entry.other
-    : entry || (n === 1 ? key.replace('places', 'place').replace('hours', 'hour') : key);
+    : entry || (n === 1 ? key.replace(/\b(place|hour|day|week|month)s\b/, '$1') : key);
   return fill(text, { n: number(n), ...vars });
 }
 

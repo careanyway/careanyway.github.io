@@ -7,6 +7,13 @@ const EXPECTED = [
   'walk_ins', 'source_url', 'last_verified', 'verified_by',
 ];
 const LISTS = ['services', 'languages', 'accepts'];
+// What a phone call can add to, or correct on, a place from the official list.
+const ANSWERS = [
+  'address', 'city', 'zip', 'lat', 'lng', 'phone', 'website', 'hours', 'services', 'who_qualifies', 'cost_info', 'languages',
+  'appointment_required', 'walk_ins', 'notes', 'new_patients', 'wait_days', 'lowest_cost', 'closed',
+];
+/** Ids like "IL-H80-001234" belong to the official list. An entry with one adds our check to that place. */
+const isOfficialId = (id) => /^[A-Z]{2}-/.test(id || '');
 const DAY = 24 * 60 * 60 * 1000;
 
 const isBlank = (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -31,6 +38,19 @@ function costTypes(info) {
   return [/\bfree\b|\bno cost\b/.test(text) && 'free', /\bsliding\b/.test(text) && 'sliding'].filter(Boolean);
 }
 
+const isOld = (date, days) => !date || (Date.now() - date) / DAY > days + 1;
+const textList = (value) => (Array.isArray(value) ? value : [value]).filter((v) => !isBlank(v)).map(String);
+
+/** Who checked a place, and when. Undefined for a place from the official list that nobody has called. */
+export const checkOf = (place) => (place.official ? place.check : place);
+
+function readCheck(raw, staleAfterDays) {
+  const answers = Object.fromEntries(ANSWERS.filter((key) => !isBlank(raw[key])).map((key) => [key, LISTS.includes(key) ? textList(raw[key]) : raw[key]]));
+  if (answers.website && !secureUrl(answers.website)) delete answers.website;
+  const verifiedOn = parseDate(raw.last_verified);
+  return { ...answers, check: { verifiedOn, isStale: isOld(verifiedOn, staleAfterDays), verified_by: raw.verified_by } };
+}
+
 function tidy(raw, index, staleAfterDays) {
   const id = isBlank(raw.id) ? `entry-${index + 1}` : String(raw.id);
   const wanted = [...EXPECTED, ...(categoryFor(raw.category).expects || [])];
@@ -42,13 +62,13 @@ function tidy(raw, index, staleAfterDays) {
 
   const place = { ...raw, id, name: raw.name || 'Name not listed' };
   for (const key of LISTS) {
-    place[key] = (Array.isArray(raw[key]) ? raw[key] : [raw[key]]).filter((v) => !isBlank(v)).map(String);
+    place[key] = textList(raw[key]);
   }
   place.website = secureUrl(raw.website);
   place.source_url = secureUrl(raw.source_url);
   place.onMap = Number.isFinite(raw.lat) && Number.isFinite(raw.lng);
   place.verifiedOn = parseDate(raw.last_verified);
-  place.isStale = !place.verifiedOn || (Date.now() - place.verifiedOn) / DAY > staleAfterDays + 1;
+  place.isStale = isOld(place.verifiedOn, staleAfterDays);
   place.cost = costTypes(raw.cost_info);
   place.searchText = fold(
     [place.name, raw.address, raw.city, raw.zip, ...place.services, raw.notes, ...place.accepts]
@@ -57,12 +77,15 @@ function tidy(raw, index, staleAfterDays) {
   return place;
 }
 
+/** Returns { own, checks }: places we added, and what we found out about places on the official list, by id. */
 export async function loadPlaces(url, staleAfterDays) {
   const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
   const list = await response.json();
   if (!Array.isArray(list)) throw new Error(`${url} must contain a list`);
-  return list
-    .filter((raw) => raw && typeof raw === 'object')
-    .map((raw, i) => tidy(raw, i, staleAfterDays));
+  const entries = list.filter((raw) => raw && typeof raw === 'object');
+  return {
+    own: entries.filter((raw) => !isOfficialId(raw.id)).map((raw, i) => tidy(raw, i, staleAfterDays)),
+    checks: new Map(entries.filter((raw) => isOfficialId(raw.id) && parseDate(raw.last_verified)).map((raw) => [raw.id, readCheck(raw, staleAfterDays)])),
+  };
 }

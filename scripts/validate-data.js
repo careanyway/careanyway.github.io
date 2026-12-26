@@ -20,6 +20,15 @@ function zipCenter(zip) {
   }
 }
 
+function isOnOfficialList(id) {
+  try {
+    const { fields, sites } = JSON.parse(fs.readFileSync(path.join(root, 'data', 'us', 'sites', `${id.slice(0, 2)}.json`), 'utf8'));
+    return sites.some((row) => row[fields.indexOf('id')] === id);
+  } catch {
+    return false;
+  }
+}
+
 function miles([lat1, lng1], [lat2, lng2]) {
   const rad = Math.PI / 180;
   const a = Math.sin((lat2 - lat1) * rad / 2) ** 2
@@ -31,11 +40,15 @@ const REQUIRED = [
   'id', 'name', 'category', 'address', 'city', 'state', 'zip', 'lat', 'lng',
   'hours', 'services', 'source_url', 'last_verified', 'verified_by',
 ];
+// An entry whose id is on the official list only needs the date and what you found out.
+const REQUIRED_FOR_LISTED = ['last_verified', 'verified_by'];
+const isListedId = (id) => /^[A-Z]{2}-/.test(id || '');
 const LISTS = ['services', 'languages', 'accepts'];
 const LINKS = ['website', 'source_url'];
 const CHOICES = {
   appointment_required: ['yes', 'no', 'varies'],
   walk_ins: ['yes', 'no', 'varies'],
+  new_patients: ['yes', 'no', 'waitlist'],
   verified_by: ['phone', 'email', 'website'],
 };
 
@@ -61,10 +74,14 @@ function checkPlace(place, categories) {
   const errors = [];
   const category = categories.find((c) => c.key === place.category);
 
-  for (const key of [...REQUIRED, ...((category && category.expects) || [])]) {
+  const listed = isListedId(place.id);
+  if (listed && !isOnOfficialList(place.id)) errors.push(`"id" is "${place.id}", which is not on the official list. Copy it from the last column of the call sheet`);
+  if (listed && !isBlank(place.address) && (isBlank(place.lat) || isBlank(place.lng))) errors.push('has a corrected "address", so it needs "lat" and "lng" too');
+
+  for (const key of listed ? REQUIRED_FOR_LISTED : [...REQUIRED, ...((category && category.expects) || [])]) {
     if (isBlank(place[key])) errors.push(`"${key}" is missing`);
   }
-  if (isBlank(place.phone) && isBlank(place.website)) errors.push('needs a "phone" or a "website"');
+  if (!listed && isBlank(place.phone) && isBlank(place.website)) errors.push('needs a "phone" or a "website"');
 
   if (!isBlank(place.category) && !category) {
     errors.push(`"category" is "${place.category}". Use one of: ${categories.map((c) => c.key).join(', ')}`);
@@ -81,13 +98,20 @@ function checkPlace(place, categories) {
   if (away > MAX_MILES) {
     errors.push(`"lat" and "lng" point to a spot ${Math.round(away)} miles from ZIP code ${place.zip}. Check them, and check that "lng" is negative`);
   }
-  if (!isBlank(place.phone) && !/^\d{3}-\d{3}-\d{4}$/.test(place.phone)) {
+  if (!isBlank(place.phone) && !/^\d{3}-\d{3}-\d{4}( ext\. \d+)?$/.test(place.phone)) {
     errors.push(`"phone" is "${place.phone}". Write it like 630-555-0100`);
   }
   if (!isBlank(place.last_verified)) {
     const problem = dateProblem(String(place.last_verified));
     if (problem) errors.push(`"last_verified" is "${place.last_verified}", which ${problem}`);
   }
+  if (place.wait_days !== undefined && !(Number.isInteger(place.wait_days) && place.wait_days >= 0 && place.wait_days <= 365)) {
+    errors.push('"wait_days" must be a whole number of days without quotes, from 0 (same day) to 365');
+  }
+  if (place.lowest_cost !== undefined && !(typeof place.lowest_cost === 'number' && place.lowest_cost >= 0 && place.lowest_cost <= 1000)) {
+    errors.push('"lowest_cost" must be dollars as a number without quotes or a dollar sign, like 20');
+  }
+  if (place.closed !== undefined && typeof place.closed !== 'boolean') errors.push('"closed" must be true or false without quotes');
   for (const key of LISTS) {
     if (place[key] !== undefined && !Array.isArray(place[key])) errors.push(`"${key}" must be a list, like ["One", "Two"]`);
   }
