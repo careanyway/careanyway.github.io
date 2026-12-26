@@ -33,6 +33,7 @@ function fillFromConfig() {
     if (value) el.textContent = value;
   }
   for (const el of document.querySelectorAll('[data-link="suggest"]')) el.href = links.suggest();
+  document.getElementById('print')?.addEventListener('click', () => window.print());
 
   // About page: how to get in touch, once there is a way to.
   const contact = document.getElementById('contact');

@@ -1,7 +1,7 @@
 // Everything that touches Leaflet. If Leaflet did not load, createMap returns null
 // and the rest of the site keeps working as a list.
 import { categoryFor } from './categories.js';
-import { number, t } from './i18n.js';
+import { number, t, tn } from './i18n.js';
 
 // Holds every U.S. state and territory, from Palau to Puerto Rico, without the map repeating.
 const WORLD = [[-65, -185], [80, 185]];
@@ -12,10 +12,11 @@ const SHAPES = {
   hex: 'M18 2.5 32.5 10v16L18 42 3.5 26V10z',
 };
 
-export const pinSvg = (category) => `
+/** Pins carry the number the place has in the list. Without a number they show the kind of place. */
+const pinSvg = (category, no) => `
   <svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true" style="--pin:${category.color}">
     <path class="pin-shape" d="${SHAPES[category.shape] || SHAPES.drop}"/>
-    <g class="pin-icon" transform="translate(9 8.5) scale(.75)">${category.icon}</g>
+    ${no ? `<text class="pin-no" x="18" y="${no > 99 ? 22.5 : 23.5}"${no > 99 ? ' font-size="12.5"' : ''}>${no}</text>` : `<g class="pin-icon" transform="translate(9 8.5) scale(.75)">${category.icon}</g>`}
   </svg>`;
 
 export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPadding }) {
@@ -59,41 +60,40 @@ export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPaddi
   const markers = new Map();
   let selectedId = null;
   let userMarker = null;
-  let firstDrop = !calm;
+  let numberedPins = false;
 
   const clusterIcon = (cluster) => {
     const children = cluster.getAllChildMarkers();
     const holdsSelected = children.some((m) => m.placeId === selectedId);
     return new LabelledIcon({
-      html: `<span>${number(children.length)}</span>`,
+      // Next to numbered pins, a bare number would look like a place in the list.
+      html: `<span>${numberedPins ? tn('{n} places', children.length) : number(children.length)}</span>`,
       label: t('{n} places here. Zoom in to see them.', { n: number(children.length) }),
-      className: `cluster${holdsSelected ? ' is-selected' : ''}`,
-      iconSize: [44, 44],
+      className: `cluster${numberedPins ? ' is-words' : ''}${holdsSelected ? ' is-selected' : ''}`,
+      iconSize: [numberedPins ? 88 : 44, 44],
     });
   };
 
   const group = L.markerClusterGroup
     ? L.markerClusterGroup({
         iconCreateFunction: clusterIcon,
-        maxClusterRadius: (z) => (z >= 15 ? 24 : z < 7 ? 64 : 84), // wide enough that circles and pins rarely overlap
+        maxClusterRadius: (z) => (z >= 15 ? 24 : z < 7 ? 64 : numberedPins ? 104 : 84), // wide enough that labels and pins rarely overlap
         showCoverageOnHover: false,
         animate: !calm,
       })
     : L.layerGroup();
   group.addTo(map);
 
+  const pinIcon = (place, no) => new LabelledIcon({
+    html: pinSvg(categoryFor(place.category), no),
+    label: no ? `${no}. ${place.name}` : place.name,
+    className: `pin${place.id === selectedId ? ' is-selected' : ''}`,
+    iconSize: [44, 48],
+    iconAnchor: [22, 46],
+  });
+
   function makeMarker(place) {
-    const marker = L.marker([place.lat, place.lng], {
-      title: place.name,
-      riseOnHover: true,
-      icon: new LabelledIcon({
-        html: pinSvg(categoryFor(place.category)),
-        label: place.name,
-        className: `pin${firstDrop ? ' is-dropping' : ''}`,
-        iconSize: [44, 48],
-        iconAnchor: [22, 46],
-      }),
-    });
+    const marker = L.marker([place.lat, place.lng], { title: place.name, riseOnHover: true });
     marker.placeId = place.id;
     marker.on('click', () => onSelect(place.id));
     marker.on('keydown', ({ originalEvent: key }) => { // Leaflet does not do this for custom icons
@@ -143,21 +143,20 @@ export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPaddi
       tiles.addTo(map);
     },
 
-    setPlaces(places) {
+    /** `numbered`: the pins get the same numbers as the list. */
+    setPlaces(places, numbered) {
+      numberedPins = numbered;
       group.clearLayers();
-      const shown = places.filter((p) => p.onMap).map((p) => {
+      const shown = [];
+      places.forEach((p, i) => {
+        if (!p.onMap) return;
         if (!markers.has(p.id)) markers.set(p.id, makeMarker(p));
-        return markers.get(p.id);
+        const marker = markers.get(p.id);
+        marker.options.icon = pinIcon(p, numbered && i + 1);
+        shown.push(marker);
       });
       if (group.addLayers) group.addLayers(shown);
       else shown.forEach((m) => group.addLayer(m));
-      if (firstDrop && shown.length) {
-        firstDrop = false;
-        setTimeout(() => markers.forEach((m) => {
-          m.options.icon.options.className = m.options.icon.options.className.replace(' is-dropping', '');
-          m.getElement()?.classList.remove('is-dropping');
-        }), 800);
-      }
     },
 
     /** `zoom` is the closest-in the map should at least be. `move: false` leaves the map where it is. */
@@ -178,11 +177,9 @@ export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPaddi
       if (!points.length) return centerOn(center, zoom);
       if (points.length === 1) return centerOn(points[0], 14);
       const pad = getPadding();
-      const crowded = pad.bottom > 0 && widest === 3; // a whole state on a phone: use the space around the buttons too
-      pad.top += crowded ? -60 : 48; // pins stand above their point
-      if (pad.bottom && !crowded) pad.left += 48; // phones: keep clear of the Near me button
+      pad.top += 40; // pins stand above their point
       const bounds = L.latLngBounds(points);
-      const room = L.point(pad.left + pad.right + 96, pad.top + pad.bottom + 20);
+      const room = L.point(pad.left + pad.right + 72, pad.top + pad.bottom + 16);
       const best = map.getBoundsZoom(bounds, false, room);
       return centerOn(bounds.getCenter(), Math.min(14, Math.max(widest, best)), pad);
     },

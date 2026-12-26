@@ -7,24 +7,12 @@ import { formatDate, lang, number, t, tn } from './i18n.js';
 import { HRSA_ABOUT } from './national.js';
 
 const ICONS = {
-  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  phone: '<path d="M8.5 4H5.5A1.5 1.5 0 0 0 4 5.6 15.5 15.5 0 0 0 18.4 20a1.5 1.5 0 0 0 1.6-1.5v-3l-4.5-1.5-1.5 2a12 12 0 0 1-6-6l2-1.5z"/>',
-  route: '<path d="M12 3 21 12l-9 9-9-9z"/><path d="M9 14v-2.5h6M13 9l2.5 2.5L13 14"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12.5 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1-1.2"/>',
-  right: '<path d="m9 6 6 6-6 6"/>',
-  left: '<path d="m15 6-6 6 6 6"/>',
-  flag: '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   target: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   place: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  map: '<path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2zM9 4v14M15 6v14"/>',
-  list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.2"/>',
-  alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16v.2"/>',
 };
 
 const svg = (inner) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
@@ -68,19 +56,17 @@ export function renderChips(el, chips) {
   },
   c.category && categoryMark(c.category),
   h('span', { class: 'chip-label' }, c.label),
-  h('span', { class: 'chip-count' }, number(c.count)),
-  c.on && icon('x'))));
+  h('span', { class: 'chip-count' }, number(c.count)))));
   if (focused) el.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
 }
 
 /** Empty, no results, and error messages. */
-export function renderState(el, { iconName = 'pin', title, text, action } = {}) {
+export function renderState(el, { title, text, action } = {}) {
   el.replaceChildren(...(title ? [h('div', { class: 'state' },
-    h('span', { class: 'state-icon' }, icon(iconName)),
     h('h2', { class: 'state-title' }, title),
     text && h('p', {}, text),
     action && h(action.href ? 'a' : 'button', {
-      class: 'btn btn-secondary',
+      class: 'btn',
       type: action.href ? null : 'button',
       href: action.href,
       onclick: action.onClick,
@@ -129,13 +115,14 @@ export const formatMiles = (miles) =>
 const english = lang === 'en' ? null : 'en';
 
 /** The list. Each row is a real link, so it works with the keyboard and can be shared. */
-export function renderList(el, places, { selectedId, distances, showKind, hrefFor, onSelect }) {
-  el.replaceChildren(...places.map((p) => {
+export function renderList(el, places, { selectedId, distances, numbered, showKind, hrefFor, onSelect }) {
+  el.replaceChildren(...places.map((p, i) => {
     const miles = distances?.get(p.id);
     const summary = !p.official && (p.cost_info || p.who_qualifies);
     const notes = siteNotes(p);
     const call = phoneHref(p.phone);
-    return h('li', { class: `place${p.id === selectedId ? ' is-selected' : ''}`, 'data-id': p.id },
+    return h('li', { class: `place${numbered ? ' has-no' : ''}${p.id === selectedId ? ' is-selected' : ''}`, 'data-id': p.id },
+      numbered && h('span', { class: 'place-no' }, String(i + 1)),
       h('h3', { class: 'place-name' }, h('a', {
         href: hrefFor(p.id),
         lang: english,
@@ -146,14 +133,17 @@ export function renderList(el, places, { selectedId, distances, showKind, hrefFo
           onSelect(p.id);
         },
       }, p.name)),
-      miles != null && h('p', { class: 'place-miles' }, formatMiles(miles)),
-      h('p', { class: 'place-address', lang: english }, [p.address, p.city].filter(Boolean).join(', ')),
+      p.address && h('p', { class: 'place-address', lang: english }, p.address),
+      h('div', { class: 'place-where' },
+        h('p', { lang: english }, p.city),
+        miles != null && h('span', { class: 'leader', 'aria-hidden': 'true' }),
+        miles != null && h('p', { class: 'place-miles' }, formatMiles(miles))),
       summary && h('p', { class: 'place-summary' }, summary),
-      notes.length > 0 && h('p', { class: 'place-note' }, icon('info'), h('span', {}, notes.join(' '))),
+      notes.length > 0 && h('p', { class: 'place-note' }, notes.join(' ')),
       showKind && h('div', { class: 'place-kind' }, categoryPill(categoryFor(p.category)),
         p.official ? h('span', { class: 'from-list' }, t('Official list')) : badge(p)),
-      call && h('a', { class: 'btn btn-soft place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
-        icon('phone'), t('Call {phone}', { phone: p.phone })));
+      call && h('a', { class: 'btn btn-call place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
+        t('Call {phone}', { phone: p.phone })));
   }));
 }
 
@@ -183,18 +173,17 @@ const section = (title, ...content) => {
   return filled.length > 0 && h('section', {}, h('h3', {}, title), ...filled);
 };
 const paragraph = (text) => text && h('p', {}, text);
-const tags = (items) => items.length > 0 && h('ul', { class: 'tags' }, items.map((item) => h('li', {}, item)));
 const bullets = (items) => items.length > 0 && h('ul', { class: 'bullets' }, items.map((item) => h('li', {}, item)));
 
-function actionButton(name, label, href, primary) {
+function actionLink(label, href, call) {
   if (!href) return null;
   const outside = /^https?:/.test(href);
   return h('a', {
-    class: `btn action ${primary ? 'btn-primary' : 'btn-secondary'}`,
+    class: call ? 'btn btn-call action' : 'action',
     href,
     target: outside ? '_blank' : null,
     rel: outside ? 'noopener' : null,
-  }, icon(name), label, outside && h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`));
+  }, label, outside && h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`));
 }
 
 const outsideLink = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text,
@@ -205,7 +194,7 @@ function officialSections(p) {
   const notes = [...siteNotes(p), p.setting === 'hospital' && t('At a hospital.')].filter(Boolean);
   const hours = p.hours_per_week ? `${tn('Open about {n} hours a week.', p.hours_per_week)} ` : '';
   return [
-    section(t('Good to know'), bullets(notes)),
+    section(t('Before you go'), bullets(notes)),
     section(t('Hours'), paragraph(hours + t('The official list does not say which days or times. Call before you go.'))),
     section(t('Cost'), h('p', {}, t('Health centers set fees by income and family size, and must serve everyone, even people who cannot pay.'), ' ',
       outsideLink(HRSA_ABOUT, t('How health centers work')))),
@@ -215,7 +204,7 @@ function officialSections(p) {
       t('What will it cost with my income? Is there a sliding fee?'),
       t('What should I bring to the first visit?'),
       t('Is there someone who speaks my language?'),
-    ])),
+    ]), h('p', {}, h('a', { href: 'first-visit.html' }, t('More help for your first visit')))),
     section(t('Run by'), p.org && fold(p.org) !== fold(p.name) && h('p', { lang: english }, p.org)),
   ];
 }
@@ -228,26 +217,26 @@ export function renderDetail(el, place, { miles, from, reportHref, onClose, onSh
 
   return el.replaceChildren(
     h('div', { class: 'detail-bar' },
-      h('button', { type: 'button', class: 'btn btn-ghost detail-back', onclick: onClose }, icon('left'), t('Back to list')),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-compact detail-share', onclick: onShare }, icon('link'), t('Copy link')),
+      h('button', { type: 'button', class: 'text-btn detail-back', onclick: onClose }, t('Back to list')),
+      h('button', { type: 'button', class: 'text-btn detail-share', onclick: onShare }, t('Copy link')),
       h('button', { type: 'button', class: 'icon-btn detail-close', 'aria-label': t('Close details'), onclick: onClose }, icon('x'))),
     h('div', { class: 'detail-body' },
       h('header', { class: 'detail-head' },
-        categoryPill(categoryFor(place.category)),
+        !place.official && categoryPill(categoryFor(place.category)),
         h('h2', { id: 'detail-name', tabindex: '-1', lang: english }, place.name),
         address && h('p', { class: 'detail-address', lang: english }, address),
         miles != null && h('p', { class: 'detail-address' }, from(formatMiles(miles))),
         !place.official && h('div', { class: 'detail-verified' }, badge(place, verifiedText(place)), place.isStale && h('span', {}, verifiedText(place)))),
       h('div', { class: 'actions' },
-        actionButton('phone', t('Call {phone}', { phone: place.phone }), phoneHref(place.phone), true),
-        actionButton('route', t('Directions'), directions),
-        actionButton('globe', t('Website'), place.website)),
-      place.official && h('p', { class: 'detail-source' }, icon('info'), h('span', {},
+        actionLink(t('Call {phone}', { phone: place.phone }), phoneHref(place.phone), true),
+        actionLink(t('Directions'), directions),
+        actionLink(t('Website'), place.website)),
+      place.official && h('p', { class: 'detail-source' }, h('span', {},
         t('From the U.S. government list dated {date}. We have not checked this place ourselves, so call first.', { date: formatDate(place.listDate) }),
         place.isStale && ` ${t('This copy of the list is getting old.')}`)),
       ...(place.official ? officialSections(place) : [
         section(t('Hours'), paragraph(place.hours)),
-        section(t('Services'), tags(place.services)),
+        section(t('Services'), bullets(place.services)),
         section(t('Accepts'), bullets(place.accepts)),
         section(t('Who qualifies'), paragraph(place.who_qualifies)),
         section(t('Cost'), paragraph(place.cost_info)),
@@ -258,8 +247,8 @@ export function renderDetail(el, place, { miles, from, reportHref, onClose, onSh
       section(t('Notes'), paragraph(place.notes)),
       h('div', { class: 'detail-foot' },
         place.source_url && h('a', { href: place.source_url, target: '_blank', rel: 'noopener' },
-          icon('globe'), place.official ? t('Look it up on the government site') : t('See the official source'), h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`)),
-        h('a', { href: reportHref }, icon('flag'), t('Report a mistake')))),
+          place.official ? t('Look it up on the government site') : t('See the official source'), h('span', { class: 'sr-only' }, ` ${t('(opens a new tab)')}`)),
+        h('a', { href: reportHref }, t('Report a mistake')))),
   );
 }
 

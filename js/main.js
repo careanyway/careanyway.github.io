@@ -15,7 +15,7 @@ import { createWhere } from './where.js';
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 639.98px)');
 const desktop = matchMedia('(min-width: 1024px)');
-const PAGE = 30; // cards added to the list at a time
+const PAGE = 30; // places added to the list at a time
 const CLOSEST = 12; // places the map zooms to around a city or ZIP code
 
 export function start(config, links) {
@@ -38,6 +38,13 @@ export function start(config, links) {
     handle: $('sheet-handle'),
     head: $('results-head'),
     scroller: $('sheet-scroll'),
+    cover: $('cover'),
+    onChange: (size) => { $('view-toggle').textContent = size === 'full' ? t('Show map') : t('Show list'); },
+  });
+  $('view-toggle').addEventListener('click', () => {
+    if (sheet.snap !== 'full') return sheet.set('full');
+    sheet.set('peek');
+    fitMap();
   });
 
   // Web address ---------------------------------------------------------------
@@ -73,9 +80,9 @@ export function start(config, links) {
       $('search-here').hidden = !area?.point || zoom < 8 || milesBetween(center, area.point) < 5;
     },
     getPadding: () => ({
-      top: phone.matches ? (state.place || !$('chips').childElementCount ? 64 : 116) : 64,
+      top: phone.matches ? $('cover').offsetHeight : 8,
       right: 0,
-      bottom: phone.matches ? sheet.coveredHeight() + 48 : 0,
+      bottom: phone.matches ? sheet.coveredHeight() + 24 : 0,
       left: desktop.matches && state.place ? 400 : 0,
     }),
   });
@@ -99,9 +106,11 @@ export function start(config, links) {
   }
   function orderText() {
     if (!area) return distances ? t('Closest first') : '';
-    if (area.region) return t('Sorted by city');
+    if (area.region) return t('Sorted by city. Type a city or ZIP code to see the closest.');
     if (area.radius === null) return t('Nothing within 50 miles. These are the closest.');
-    return t('Within {n} miles, closest first', { n: area.radius });
+    return shown.some((p) => p.setting === 'school') && !shown.every((p) => p.setting === 'school')
+      ? t('Within {n} miles, closest first. Clinics in schools are last.', { n: area.radius })
+      : t('Within {n} miles, closest first', { n: area.radius });
   }
   let shown = [];
 
@@ -109,6 +118,7 @@ export function start(config, links) {
     ui.renderList($('list'), shown.slice(0, limit), {
       selectedId: state.place,
       distances,
+      numbered: Boolean(distances),
       showKind: places.some((p) => p.category !== places[0].category || !p.official),
       hrefFor: (id) => toUrl({ ...shareable(), place: id, view: null }),
       onSelect: (id) => select(id, 'list'),
@@ -122,7 +132,8 @@ export function start(config, links) {
   function render({ fit = false } = {}) {
     const far = (p) => distances?.get(p.id) ?? Infinity;
     shown = applyFilters(places, state.filters);
-    if (distances) shown.sort((a, b) => far(a) - far(b) || a.name.localeCompare(b.name));
+    const last = (p) => Number(p.setting === 'school'); // many see students only, so they should not be the first call
+    if (distances) shown.sort((a, b) => last(a) - last(b) || far(a) - far(b) || a.name.localeCompare(b.name));
     else if (area?.region) shown.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
     else shown.sort((a, b) => a.name.localeCompare(b.name));
     if (state.place && !shown.some((p) => p.id === state.place)) state.place = null;
@@ -152,7 +163,7 @@ export function start(config, links) {
       }] : []),
       ...(longHours || state.filters.longHours ? [{
         key: 'long-hours',
-        label: t('Open 40+ hours'),
+        label: t('Open 40 hours a week or more'),
         title: t('Open 40 or more hours a week, by the official list.'),
         count: longHours,
         on: state.filters.longHours,
@@ -165,8 +176,8 @@ export function start(config, links) {
     $('share-results').hidden = !places.length;
     const official = shown.find((p) => p.official);
     $('source-note').hidden = !official;
-    if (official) $('source-text').textContent = t('Health centers are from a U.S. government list dated {date}, not checked by us.', { date: formatDate(official.listDate) });
-    $('list-search').hidden = !places.length;
+    if (official) $('source-text').textContent = t('From a U.S. government list dated {date}, not checked by us.', { date: formatDate(official.listDate) });
+    $('narrow').hidden = !places.length;
     if ($('q').value.trim() !== state.filters.q.trim()) $('q').value = state.filters.q;
     $('q-clear').hidden = !$('q').value;
     ui.syncFilterForm($('filters-form'), state.filters);
@@ -175,7 +186,7 @@ export function start(config, links) {
       el.textContent = extra;
       el.hidden = !extra;
     }
-    $('filters-open').setAttribute('aria-label', extra ? t('Filters, {n} on', { n: extra }) : t('Filters'));
+    $('filters-open').textContent = extra ? t('Filters, {n} on', { n: extra }) : t('More filters');
     $('filters-clear-inline').disabled = !extra;
     $('filters-apply').textContent = t('Show results ({n})', { n: number(shown.length) });
 
@@ -189,7 +200,6 @@ export function start(config, links) {
       });
     } else if (!shown.length) {
       ui.renderState($('state'), {
-        iconName: 'search',
         title: t('No places match these filters.'),
         action: { label: t('Clear filters'), onClick: clearAll },
       });
@@ -197,7 +207,7 @@ export function start(config, links) {
       ui.renderState($('state'));
     }
 
-    map?.setPlaces(shown);
+    map?.setPlaces(shown, Boolean(distances));
     renderDetail();
     if (fit) fitMap();
   }
@@ -326,6 +336,7 @@ export function start(config, links) {
     if (keepView) map?.setView(view);
     if (state.place) map?.select(findPlace(state.place), { zoom: keepView ? 0 : 13, move: !keepView });
     map?.showTiles();
+    if (state.filters.q || state.filters.noSchools || state.filters.longHours || state.filters.category.size || extraFilterCount(state.filters)) $('narrow').open = true;
     ready = true;
     saveUrl(false);
   }
@@ -335,11 +346,10 @@ export function start(config, links) {
     $('results').removeAttribute('aria-busy');
     $('app').classList.add('is-loaded');
     $('list').replaceChildren();
-    for (const id of ['more', 'source-note', 'list-search', 'share-results']) $(id).hidden = true;
+    for (const id of ['more', 'source-note', 'narrow', 'share-results']) $(id).hidden = true;
     $('count').textContent = t('List not loaded');
     $('order').textContent = '';
     ui.renderState($('state'), {
-      iconName: 'alert',
       title: t('We couldn’t load the list.'),
       text: t('Please refresh or try again later.'),
       action: { label: t('Try again'), onClick: () => { load({ useView: true }); } },
@@ -352,7 +362,7 @@ export function start(config, links) {
     state = { ...state, near, region, spot, place: null, view: null, filters: { ...state.filters, q: '' } };
     area = spot?.secret ? { ...area, secret: true } : null;
     saveUrl(true);
-    sheet.set('half');
+    sheet.set('full');
     await load();
     for (const el of [$('sheet-scroll'), $('panel')]) el.scrollTop = 0;
     announce();
@@ -419,7 +429,7 @@ export function start(config, links) {
       $('list').querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
     }
     if ($('app').classList.contains('panel-collapsed')) togglePanel(true);
-    sheet.set('half');
+    if (from === 'map') sheet.set('half');
     for (const el of [$('sheet-scroll'), $('detail')]) el.scrollTop = 0;
     if (!desktop.matches) $('panel').scrollTop = 0;
     map?.select(place);
@@ -455,7 +465,7 @@ export function start(config, links) {
       area = { ...area, secret: true };
       state = { ...state, near: '', region: '', spot: null, place: null, view: null };
       saveUrl(true);
-      sheet.set('half');
+      sheet.set('full');
       await load();
       announce();
       ui.toast(area?.radius === null ? t('Nothing within 50 miles of you. These are the closest places.') : t('Sorted by distance from you.'));

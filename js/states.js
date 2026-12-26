@@ -12,7 +12,8 @@ export async function start() {
     const { date, total, states } = await loadSummary();
     const fill = (id, list) => document.getElementById(id).replaceChildren(...list.map((s) =>
       h('li', {}, h('a', { href: `index.html?state=${s.code}` },
-        h('span', {}, s.name),
+        h('span', {}, s.name), ' ',
+        h('span', { class: 'leader', 'aria-hidden': 'true' }),
         h('span', { class: 'state-count' }, number(s.count))))));
     fill('states', states.filter((s) => !TERRITORIES.has(s.code)));
     fill('territories', states.filter((s) => TERRITORIES.has(s.code)));

@@ -9,6 +9,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 - [ ] Open `about.html` and make sure every sentence is true for you.
 - [ ] Run `node scripts/update-national-data.mjs` so the official list is fresh on launch day.
 - [ ] Pick 10 places from the official list in different states and call them. Are the phone numbers right?
+- [ ] Read `first-visit.html` against its sources. Is the income table still for this year? Has anything changed about immigration status?
 - [ ] Ask a fluent speaker to check each file in `data/lang/`. Take out any language nobody can check.
 
 ## 1. Collect and verify 20 to 30 real places
@@ -30,6 +31,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 ## 3. Get an expert review
 
 - [ ] Ask one clinic, nonprofit, or hospital volunteer coordinator to review the listings.
+- [ ] Ask them to read the first visit guide too, and tell you what is wrong or missing.
 - [ ] Ask for a short quote or email of feedback, and for permission before you publish any quote.
 
 ## 4. Put it online
@@ -60,8 +62,8 @@ Write these down once a month.
 - [ ] Check every listing again at least every 90 days.
 - [ ] Update `last_verified` and `verified_by`, and add a row to the log each time.
 - [ ] Set a calendar reminder now.
-
 - [ ] Update the official list once a month.
+- [ ] Update the income table in `first-visit.html` every January.
 
 ## 9. Write a one-page case study
 

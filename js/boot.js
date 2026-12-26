@@ -9,9 +9,7 @@
 
   var dark = matchMedia('(prefers-color-scheme: dark)');
   window.setTheme = function () {
-    var theme = saved('theme') || (dark.matches ? 'dark' : 'light');
-    root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111827' : '#FFFFFF';
+    root.dataset.theme = saved('theme') || (dark.matches ? 'dark' : 'light');
   };
   window.setTheme();
   if (dark.addEventListener) dark.addEventListener('change', window.setTheme);

@@ -4,8 +4,8 @@
 //   key          the exact value used for "category" in data/places.json
 //   label        shown on buttons and cards
 //   short        shorter label for cards
-//   color        marker color, also used for text in light mode (must be dark enough for white icons)
-//   colorDark    text color in dark mode
+//   color        marker color, and the mark beside its name by day (must be dark enough for a white icon)
+//   colorDark    the mark by night (must be light enough for a black icon)
 //   shape        marker shape: 'drop', 'square', or 'hex' (so color is never the only clue)
 //   icon         drawing inside a 24 by 24 SVG, outline style
 //   description  one short line about this kind of place
@@ -15,8 +15,8 @@ export const CATEGORIES = [
     key: 'health_center',
     label: 'Community health centers',
     short: 'Health center',
-    color: '#0F766E',
-    colorDark: '#5EEAD4',
+    color: '#111111',
+    colorDark: '#FFD23F',
     shape: 'drop',
     icon: '<path d="M12 5v14M5 12h14"/>',
     description: 'Clinics on the U.S. government list. They set fees by income and family size.',
@@ -25,8 +25,8 @@ export const CATEGORIES = [
     key: 'free_or_low_cost_clinic',
     label: 'Free and low-cost clinics',
     short: 'Free or low-cost clinic',
-    color: '#0369A1',
-    colorDark: '#7DD3FC',
+    color: '#0B4FA8',
+    colorDark: '#8EC1FF',
     shape: 'hex',
     icon: '<path d="M12 20S4 15 4 9.5a4.2 4.2 0 0 1 8-1.9 4.2 4.2 0 0 1 8 1.9C20 15 12 20 12 20z"/>',
     description: 'Medical, dental, or mental health care at no cost or a reduced cost.',
@@ -48,8 +48,8 @@ const UNKNOWN = {
   key: 'other',
   label: 'Other',
   short: 'Other',
-  color: '#475569',
-  colorDark: '#CBD5E1',
+  color: '#4F4F4F',
+  colorDark: '#D0D0CB',
   shape: 'hex',
   icon: '<circle cx="12" cy="12" r="3"/>',
   description: '',

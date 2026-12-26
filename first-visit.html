@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your first visit | Naperville Health Access Map</title>
+  <meta name="description" content="What to say on the phone, what to bring, and how the cost works at a community health center. Every fact links to its source.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#111111">
+  <script src="js/boot.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFD23F' d='M0 0h32v32H0z'/%3E%3Cpath d='M16 30S5 20 5 12.5a11 11 0 0 1 22 0C27 20 16 30 16 30z' fill='%23111'/%3E%3Cpath d='M16 7.5v10M11 12.5h10' stroke='%23FFD23F' stroke-width='3.5'/%3E%3C/svg%3E">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/libre-franklin@6.0.0/files/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Privacy-friendly visit counts (GoatCounter). See index.html and README.md.
+  <script>window.goatcounter = { path: () => location.pathname }; // leaves out what people search for</script>
+  <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  -->
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the main text</a>
+
+  <aside class="emergency" aria-label="Emergency numbers">
+    <p><span>Emergency</span> <a href="tel:911">911</a></p>
+    <p><span>Crisis line</span> <a href="tel:988">988</a></p>
+    <p><span>Poison control</span> <a class="nowrap" href="tel:+18002221222">1-800-222-1222</a></p>
+  </aside>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="brand-pin" d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="brand-plus" d="M16 7v11M10.5 12.5h11"/></svg>
+      <span data-config="siteName" translate="no">Naperville Health Access Map</span>
+    </a>
+    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="index.html">Map</a><a class="nav-link" href="first-visit.html" aria-current="page">First visit</a><a class="nav-link" href="states.html">States</a><a class="nav-link" href="about.html">About</a></nav>
+    <div class="site-tools">
+      <label class="tool lang-tool">
+        <span class="sr-only">Language</span>
+        <select id="lang" name="lang" autocomplete="off" translate="no">
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh-Hans">简体中文</option>
+          <option value="vi" lang="vi">Tiếng Việt</option>
+          <option value="pl" lang="pl">Polski</option>
+          <option value="tl" lang="tl">Tagalog</option>
+        </select>
+        <svg class="icon lang-chevron" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </label>
+      <button id="theme" class="tool" type="button"><span class="tool-text">Night</span></button>
+    </div>
+  </header>
+
+  <main id="guide" class="about guide" tabindex="-1">
+    <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
+    <h1>Your first visit</h1>
+    <p class="lead">What to say on the phone, what to bring, and how the cost works at a health center.</p>
+    <p class="guide-actions"><a class="btn btn-primary" href="index.html">Find a health center</a> <button id="print" class="text-btn" type="button">Print this page</button></p>
+
+    <section id="call">
+      <h2>Call first</h2>
+      <p>You can say:</p>
+      <blockquote class="say">“Hi, I would like to be a new patient. Can I ask a few questions?”</blockquote>
+      <p>Then ask:</p>
+      <ul class="checks">
+        <li><label><input type="checkbox"> <span>Are you taking new patients? How soon can I be seen?</span></label></li>
+        <li><label><input type="checkbox"> <span>What will it cost with my income? Is there a sliding fee?</span></label></li>
+        <li><label><input type="checkbox"> <span>What papers do you need to see my income?</span></label></li>
+        <li><label><input type="checkbox"> <span>Do you treat what I need at this location?</span></label></li>
+        <li><label><input type="checkbox"> <span>Can I have an interpreter?</span></label></li>
+        <li><label><input type="checkbox"> <span>What days and times are you open?</span></label></li>
+      </ul>
+      <p class="aside">You can tick these off as you go. Nothing you tick is saved or sent.</p>
+    </section>
+
+    <section id="bring">
+      <h2>What to bring</h2>
+      <p>Every place has its own list, so ask. These are common:</p>
+      <ul class="checks">
+        <li><label><input type="checkbox"> <span>A photo ID, if you have one. Some places take mail that shows your address instead.</span></label></li>
+        <li><label><input type="checkbox"> <span>Proof of income for everyone in the family who earns money, such as recent pay stubs or your last tax return.</span></label></li>
+        <li><label><input type="checkbox"> <span>Your insurance card, if you have one.</span></label></li>
+        <li><label><input type="checkbox"> <span>All the medicines and vitamins you take, or a list with the doses.</span></label></li>
+        <li><label><input type="checkbox"> <span>Names and phone numbers of other doctors you see, and any medical records you have.</span></label></li>
+        <li><label><input type="checkbox"> <span>Your questions, with the most important one first.</span></label></li>
+      </ul>
+      <h3>Missing some papers?</h3>
+      <p>Call anyway and say so. Some places let you bring proof of income after your first visit, or sign a statement if you have no income.</p>
+    </section>
+
+    <section id="cost">
+      <h2>What it costs</h2>
+      <p>It is not always free. Health centers set a “sliding fee” from two things only: your income and the size of your family. They must see you even if you cannot pay.</p>
+      <table class="fees">
+        <caption>Yearly income in 2026, for the 48 connected states and Washington, D.C.</caption>
+        <thead>
+          <tr><th scope="col">People in your family</th><th scope="col">Free or a small set fee, up to</th><th scope="col">Part of the cost taken off, up to</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>$15,960</td><td>$31,920</td></tr>
+          <tr><th scope="row">2</th><td>$21,640</td><td>$43,280</td></tr>
+          <tr><th scope="row">3</th><td>$27,320</td><td>$54,640</td></tr>
+          <tr><th scope="row">4</th><td>$33,000</td><td>$66,000</td></tr>
+          <tr><th scope="row">5</th><td>$38,680</td><td>$77,360</td></tr>
+        </tbody>
+      </table>
+      <p>The amounts are higher in Alaska and Hawaii, and they change every year. Each health center decides what counts as income and family, so ask before you rule yourself out.</p>
+      <h3>If you have insurance</h3>
+      <p>Ask for the sliding fee too. If you qualify, you should usually not pay more than the sliding fee price, even when your co-pay is higher.</p>
+      <h3>If you are not using insurance</h3>
+      <p>Ask for the price in writing before you go. This is called a good faith estimate, and most places must give you one if you ask. It covers one provider, so ask if tests or medicines cost extra.</p>
+    </section>
+
+    <section id="visit">
+      <h2>At the visit</h2>
+      <ul class="plain-list">
+        <li>Come a little early. There are forms to fill in, and you can ask for help with them.</li>
+        <li>Start with what worries you most.</li>
+        <li>Tell them about your allergies and everything you take.</li>
+        <li>If you get a new medicine, ask what it is for and if there is a cheaper generic.</li>
+        <li>You can bring a friend or a family member to listen and take notes.</li>
+        <li>Before you leave, ask what happens next and when to call.</li>
+      </ul>
+    </section>
+
+    <section id="language">
+      <h2>If English is not your first language</h2>
+      <p>Ask for an interpreter when you book. Clinics that get federal health money must give you one for free.</p>
+    </section>
+
+    <section id="immigration">
+      <h2>If you are worried about immigration status</h2>
+      <p>The government says health centers must serve everyone, even people who cannot pay. In 2025 the federal government tried to limit some health programs by immigration status. A federal court threw those notices out on September 21, 2026, but the government can still write new rules.</p>
+      <p>Before you give your name, you can call and ask: “Do you ask about immigration status? Do I have to answer?” For legal advice, talk to an immigration lawyer or a legal aid group.</p>
+    </section>
+
+    <section id="now">
+      <h2>If it cannot wait</h2>
+      <ul class="numbers">
+        <li><a href="tel:911"><span>An emergency</span><span class="leader" aria-hidden="true"></span><strong>911</strong></a></li>
+        <li><a href="tel:988"><span>Thoughts of suicide, or a crisis. You can also text.</span><span class="leader" aria-hidden="true"></span><strong>988</strong></a></li>
+        <li><a href="tel:+18002221222"><span>A poisoning</span><span class="leader" aria-hidden="true"></span><strong>1-800-222-1222</strong></a></li>
+      </ul>
+    </section>
+
+    <section id="sources" class="sources">
+      <h2>Where this comes from</h2>
+      <p>We read these pages on December 25, 2026. The questions to ask on the phone are our own suggestions. No doctor or lawyer has reviewed this page.</p>
+      <ul class="plain-list" lang="en" translate="no">
+        <li>Fees: <a href="https://bphc.hrsa.gov/compliance/site-visits/site-visit-protocol/sliding-fee-discount-program">HRSA, Sliding Fee Discount Program</a></li>
+        <li>Who is served: <a href="https://bphc.hrsa.gov/about-health-centers/what-health-center">HRSA, What is a Health Center?</a></li>
+        <li>Income amounts: <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">HHS Poverty Guidelines, January 15, 2026</a>. The second column is double the first.</li>
+        <li>Estimates: <a href="https://www.cms.gov/medical-bill-rights/know-your-rights/no-insurance">CMS, Know your medical bill rights</a></li>
+        <li>Interpreters: <a href="https://www.hhs.gov/civil-rights/for-individuals/special-topics/limited-english-proficiency/index.html">HHS Office for Civil Rights</a></li>
+        <li>Getting ready: <a href="https://health.nih.gov/health-topics-a-z/prepare-for-appointment">National Institutes of Health</a>, <a href="https://medlineplus.gov/ency/patientinstructions/000860.htm">MedlinePlus</a>, and <a href="https://medlineplus.gov/ency/patientinstructions/000535.htm">MedlinePlus on medicines</a></li>
+        <li>Papers, from three health centers: <a href="https://healthcenter.multco.us/current-patients/manage-your-care/get-ready-for-your-visit">Multnomah County</a>, <a href="https://www.healthpointchc.org/prepare-for-your-visit/financial-assistance">HealthPoint</a>, and <a href="https://www.neighborcare.org/patients/why-choose-neighborcare/sliding-fee-discount/">Neighborcare Health</a></li>
+        <li>Immigration ruling: <a href="https://oag.ca.gov/system/files/attachments/press-docs/114-prwora-cross-msj-ruling.pdf">New York v. U.S. Department of Justice (PDF)</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer about-footer">
+    <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
+    <p>This site is for information only and is not medical advice. Always call ahead.</p>
+    <ul class="footer-links">
+      <li><a href="index.html">Map</a></li>
+      <li><a href="states.html">States</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a data-link="suggest" href="about.html#corrections">Suggest a place</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

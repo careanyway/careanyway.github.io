@@ -1,6 +1,6 @@
 # Naperville Health Access Map
 
-A free website that helps people find free and low-cost health care anywhere in the United States. It works in six languages, with Day and Night colors.
+A free website that helps people find free and low-cost health care anywhere in the United States. It works in six languages, with Day and Night colors, and has a guide to a first visit that you can print.
 
 It is plain HTML, CSS, and JavaScript. There is nothing to build, no server, no accounts, and no API keys.
 
@@ -48,9 +48,9 @@ Open `js/app.js`. All settings are at the top:
 
 This information is public once the site is online. Use an email address made for this project, not your personal one.
 
-The page titles, the descriptions for search engines, and the GoatCounter code are in `index.html`, `states.html`, and `about.html`.
+The page titles, the descriptions for search engines, and the GoatCounter code are in each page: `index.html`, `first-visit.html`, `states.html`, and `about.html`.
 
-To rename the site, change `siteName` and then search all three pages for the old name.
+To rename the site, change `siteName` and then search all four pages for the old name.
 
 ## Update the official list
 
@@ -71,11 +71,19 @@ The script prints how many places it kept and why it left others out. It leaves 
 - Health centers: [HRSA data downloads](https://data.hrsa.gov/data/download)
 - Cities and ZIP codes: U.S. Census Bureau gazetteer files and population estimates
 
+## Keep the first visit guide true
+
+`first-visit.html` gives facts about money and the law, and those change. Every fact has a source at the bottom of the page.
+
+- **Every January:** the income table comes from the HHS poverty guidelines ([the 2026 notice](https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm)). Search for "HHS poverty guidelines" and the new year, and use only the .gov page. The first column is the guideline. The second is double that. Change the year in the table title too.
+- **Every few months:** search for news about health centers and immigration status, and check that section again. It is based on a court ruling from September 21, 2026, which could change.
+- **After any change:** update the date under "Where this comes from", and the same words in each `data/lang/` file.
+
 ## Languages
 
 The words on the site are in English in the code. Each file in `data/lang/` holds one translation, with the English phrase on the left and the translation on the right.
 
-**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html` and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
+**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html`, `first-visit.html`, and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
 
 If you change any English words on the site, run this to see what needs translating again:
 
@@ -83,7 +91,7 @@ If you change any English words on the site, run this to see what needs translat
 node scripts/check-translations.mjs
 ```
 
-To add a language, add its code to `js/boot.js` and `js/i18n.js`, add it to the menu in all three pages, and make its file in `data/lang/`. Languages written right to left, such as Arabic and Urdu, also need layout work. The About page is in English only.
+To add a language, add its code to `js/boot.js` and `js/i18n.js`, add it to the menu in all four pages, and make its file in `data/lang/`. Languages written right to left, such as Arabic and Urdu, also need layout work. The About page is in English only.
 
 ## Add or edit a place
 
@@ -227,33 +235,35 @@ It looks for missing fields, pins far from their ZIP code, badly written phone n
 [GoatCounter](https://www.goatcounter.com) counts visits without cookies.
 
 1. Create an account and choose a code.
-2. In `index.html`, `states.html`, and `about.html`, find the GoatCounter comment near the top.
+2. In each of the four pages, find the GoatCounter comment near the top.
 3. Replace `YOURCODE`, then delete the `<!--` line and the `-->` line, and the words between them that are not scripts.
 4. Keep the short first script. It stops GoatCounter from recording what people type in the search box.
 5. In the Privacy section of `about.html`, add: "We count page visits with GoatCounter, which does not use cookies."
 
 ## Tests to run by hand
 
-- Open `/?sample=1` on a phone. Drag the panel, tap a pin, and use the filters.
+- Open `/?sample=1` on a phone. Tap "Show map", drag the panel, tap a pin, and use the filters.
 - Use only the Tab, Enter, and Escape keys on a computer.
 - Open the site without `?sample=1` and check that no sample places appear.
 - Search for a city, a ZIP code, and a state.
+- Open the first visit guide and print it, or save it as a PDF.
 - Try each language, and both Day and Night.
 
 ## Files
 
 ```
 index.html                  Map page
+first-visit.html            Guide to a first visit: what to ask, what to bring, what it costs
 states.html                 List of every state
 about.html                  About page
-css/styles.css              All styles. Colors and sizes are at the top
+css/styles.css              All styles. Colors and sizes are at the top. The look is a phone book: yellow, black lines, big numbers
 js/app.js                   Settings
 js/categories.js            Kinds of places
 js/main.js                  Runs the map page
 js/data.js                  Loads and tidies the list
 js/filters.js, js/url.js    Search, filters, and shareable links
 js/map.js                   Map and pins
-js/ui.js, js/sheet.js       Cards, details, and the phone panel
+js/ui.js, js/sheet.js       The list, details, and the phone panel
 js/near.js                  Near me
 js/where.js, js/national.js City, state, and ZIP code search, and the official list
 js/states.js                Fills in the list of states
@@ -273,7 +283,6 @@ scripts/update-national-data.mjs  Gets a new copy of the official list
 
 - Blood drives, with dates
 - Free health events, such as screenings and vaccine clinics
-- A guide to a first visit: what to bring and what to ask
 - An About page in every language
 - More free clinics that are not on the official list
 
@@ -281,6 +290,6 @@ scripts/update-national-data.mjs  Gets a new copy of the official list
 
 Health center data from the U.S. Health Resources and Services Administration. City and ZIP code data from the U.S. Census Bureau. Neither agency runs or endorses this site.
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). The lettering is [Libre Franklin](https://github.com/impallari/Libre-Franklin), under the SIL Open Font License.
 
 OpenStreetMap's map images are free but run on donations. If the site ever gets very busy, read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).

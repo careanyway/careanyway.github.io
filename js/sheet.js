@@ -4,19 +4,19 @@ import { t } from './i18n.js';
 
 const ORDER = ['peek', 'half', 'full'];
 const PEEK = 100;
-const SEARCH_BAR = 68; // space left at the top so search stays visible at full height
 const LABELS = {
   peek: t('Results panel, mostly closed. Tap or use the up and down arrow keys to resize.'),
   half: t('Results panel, half open. Tap or use the up and down arrow keys to resize.'),
   full: t('Results panel, fully open. Tap or use the up and down arrow keys to resize.'),
 };
 
-export function createSheet({ layout, sheet, handle, head, scroller }) {
-  let snap = 'half';
+/** `cover` is the search area, which stays visible above the panel. The phone layout opens on the list. */
+export function createSheet({ layout, sheet, handle, head, scroller, cover, onChange }) {
+  let snap = 'full';
 
   const heights = () => {
     const room = layout.clientHeight;
-    const full = Math.max(PEEK * 2, room - SEARCH_BAR);
+    const full = Math.max(PEEK * 2, Math.ceil(room - cover.getBoundingClientRect().height));
     return { peek: PEEK, half: Math.min(full, Math.round(room * 0.52)), full };
   };
 
@@ -29,6 +29,7 @@ export function createSheet({ layout, sheet, handle, head, scroller }) {
     handle.setAttribute('aria-expanded', String(next !== 'peek'));
     handle.setAttribute('aria-label', LABELS[next]);
     if (next === 'peek') scroller.scrollTop = 0;
+    onChange(next);
   }
 
   const step = (by) => set(ORDER[Math.min(2, Math.max(0, ORDER.indexOf(snap) + by))]);
@@ -40,6 +41,7 @@ export function createSheet({ layout, sheet, handle, head, scroller }) {
 
   function onDown(event) {
     if (event.button || (event.target.closest('button') && event.target !== handle)) return;
+    if (snap === 'full' && event.currentTarget === head) return; // here a swipe should scroll the list
     drag = { y: event.clientY, height: sheet.offsetHeight, lastY: event.clientY, lastTime: event.timeStamp, speed: 0, moved: false };
   }
 
@@ -113,11 +115,14 @@ export function createSheet({ layout, sheet, handle, head, scroller }) {
     if (snap === 'peek') set('half');
   });
 
-  new ResizeObserver(() => { if (!drag) setHeight(heights()[snap]); }).observe(layout);
-  set('half');
+  const watch = new ResizeObserver(() => { if (!drag) setHeight(heights()[snap]); });
+  watch.observe(layout);
+  watch.observe(cover);
+  set('full');
 
   return {
     set,
+    get snap() { return snap; },
     /** Height the map should plan around. At full height the map is hidden, so plan for half. */
     coveredHeight: () => heights()[snap === 'full' ? 'half' : snap],
   };
