@@ -2,6 +2,7 @@
 // The files in data/us/ are made by scripts/update-national-data.mjs. Nothing typed here is sent anywhere:
 // the browser downloads a list and looks through it on this device.
 import { fold, parseDate } from './data.js';
+import { getJson } from './get-json.js';
 import { milesBetween } from './near.js';
 
 const DIR = 'data/us/';
@@ -19,10 +20,7 @@ const files = new Map();
 /** Loads a JSON file once. A failed download is forgotten, so trying again works. */
 function load(path) {
   if (!files.has(path)) {
-    const loading = fetch(DIR + path, { cache: 'no-cache' }).then((response) => {
-      if (!response.ok) throw new Error(`Could not load ${path} (${response.status})`);
-      return response.json();
-    });
+    const loading = getJson(DIR + path);
     loading.catch(() => files.delete(path));
     files.set(path, loading);
   }

@@ -1,5 +1,6 @@
 // Loads the place list and tidies it, so the rest of the site can trust its shape.
 import { CATEGORIES, categoryFor } from './categories.js';
+import { getJson } from './get-json.js';
 
 const EXPECTED = [
   'id', 'name', 'category', 'address', 'city', 'state', 'zip', 'lat', 'lng', 'phone', 'website',
@@ -79,9 +80,7 @@ function tidy(raw, index, staleAfterDays) {
 
 /** Returns { own, checks }: places we added, and what we found out about places on the official list, by id. */
 export async function loadPlaces(url, staleAfterDays) {
-  const response = await fetch(url, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
-  const list = await response.json();
+  const list = await getJson(url);
   if (!Array.isArray(list)) throw new Error(`${url} must contain a list`);
   const entries = list.filter((raw) => raw && typeof raw === 'object');
   return {

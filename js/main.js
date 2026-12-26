@@ -380,6 +380,7 @@ export function start(config, links) {
       if (mine !== latest) return;
       console.warn(error);
       showLoadError();
+      if (error instanceof TypeError) window.getFreshCopy?.(); // our own files don't match each other
       return;
     }
     if (mine !== latest) return;
