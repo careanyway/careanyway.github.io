@@ -140,12 +140,12 @@ function nation() {
 
   function draw(y) {
     p = (y - top) / run;
-    count.textContent = number(Math.round(total * smooth(between(p, -0.1, 0.34))));
-    text.style.opacity = between(p, -0.14, -0.02) * (1 - between(p, 0.5, 0.58));
-    near.classList.toggle('is-on', p > 0.76);
-    you.classList.toggle('is-on', p > 0.72);
-    pin.classList.toggle('is-on', p > 0.89);
-    path.style.strokeDashoffset = length - arrival * smooth(between(p, 0.79, 0.91)) - (length - arrival) * between(p, 0.94, 1);
+    count.textContent = number(Math.round(total * smooth(between(p, -0.5, 0.16))));
+    text.style.opacity = between(p, -0.55, -0.3) * (1 - between(p, 0.36, 0.46));
+    near.classList.toggle('is-on', p > 0.6);
+    you.classList.toggle('is-on', p > 0.64);
+    pin.classList.toggle('is-on', p > 0.82);
+    path.style.strokeDashoffset = length - arrival * smooth(between(p, 0.68, 0.84)) - (length - arrival) * between(p, 0.9, 1);
   }
 
   let shown = 0;
@@ -154,9 +154,9 @@ function nation() {
     requestAnimationFrame(frame);
     if (!dots || document.hidden) return;
     shown += (p - shown) * 0.14;
-    const zoom = end ** smooth(between(shown, 0.52, 0.86));
+    const zoom = end ** smooth(between(shown, 0.36, 0.76));
     const share = end > 1 ? (1 - 1 / zoom) / (1 - 1 / end) : 0;
-    dots.draw({ gather: between(shown, -0.22, 0.36), zoom, cam: goal.at.map((v) => v * share), time: now / 1000 });
+    dots.draw({ gather: between(shown, -0.6, 0.18), zoom, cam: goal.at.map((v) => v * share), time: now / 1000 });
   }
   const watch = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting === onScreen) return;

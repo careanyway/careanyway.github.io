@@ -51,7 +51,7 @@
 @media (min-width: 760px) { html:not(.motion) .hero-text { padding-top: 40px; } }
 
 /* The moving version */
-.motion .hero { height: 330vh; }
+.motion .hero { height: 210vh; }
 .motion .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; grid-template-rows: auto minmax(0, 1fr); }
 .motion .pin-slot { display: block; align-self: stretch; margin: 18px 0; }
 .motion .window { position: absolute; z-index: 2; inset: 0; justify-self: stretch; width: auto; margin: 0; aspect-ratio: auto; pointer-events: none; will-change: clip-path; }
@@ -114,7 +114,7 @@
   .nation-sub { max-width: 11em; font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
   .nation-near { font-size: clamp(3.25rem, 6.4vw, 6.25rem); }
 }
-.motion .nation { height: 380vh; }
+.motion .nation { height: 230vh; }
 .motion .nation-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; }
 .motion .nation-stage canvas { position: absolute; inset: 0; display: block; height: 100%; margin: 0; }
 .motion .nation-text { position: relative; will-change: opacity; }
