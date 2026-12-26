@@ -3,7 +3,7 @@ import { setUpSettings } from './settings.js';
 
 // SITE SETTINGS. This is the only place you need to edit to set up the site.
 export const CONFIG = {
-  siteName: 'Open Clinic Map',
+  siteName: 'Care Anyway',
   authorName: '',            // Shown on the start page and the About page. A first name is enough
   contactEmail: '',          // Used by "Report a mistake"
   suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)

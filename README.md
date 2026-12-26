@@ -1,6 +1,6 @@
-# Open Clinic Map
+# Care Anyway
 
-A free website that helps people find free and low-cost health care anywhere in the United States. Every place shows on one map, with directions from any address. It works in eleven languages, with Day and Night colors, and has a guide to a first visit that you can print. It started as the Naperville Health Access Map.
+A free website that helps people find free and low-cost health care anywhere in the United States. Every place shows on one map, with directions from any address. It works in eleven languages, with Day and Night colors, and has a guide to a first visit that you can print. It started as the Naperville Health Access Map, and was called Open Clinic Map for a while.
 
 It is plain HTML, CSS, and JavaScript. There is nothing to build, no server, no accounts, and no API keys.
 

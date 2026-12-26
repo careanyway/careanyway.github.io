@@ -19,7 +19,7 @@ const { CATEGORIES } = await import(`data:text/javascript,${encodeURIComponent(a
 for (const c of CATEGORIES) for (const text of [c.label, c.short, c.description]) keys.set(text, false);
 for (const text of ['Free', 'Sliding scale']) keys.set(text, false);
 
-const NOT_WORDS = /^([\d$,]+|1-800-222-1222|English|Español|简体中文|Tiếng Việt|Polski|Tagalog|日本語|العربية|Русский|हिन्दी|اردو|Naperville, IL|Open Clinic Map|Find a Health Center|[\s·.,|]*)$/;
+const NOT_WORDS = /^([\d$,]+|1-800-222-1222|English|Español|简体中文|Tiếng Việt|Polski|Tagalog|日本語|العربية|Русский|हिन्दी|اردو|Naperville, IL|Care Anyway|Find a Health Center|[\s·.,|]*)$/;
 for (const page of ['index.html', 'map.html', 'first-visit.html', 'states.html', 'about.html']) {
   let html = (await readFile(join(root, page), 'utf8')).replace(/<!--[\s\S]*?-->|<head>[\s\S]*?<\/head>/g, '');
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>|<ul[^>]*translate="no"[\s\S]*?<\/ul>/g, '');
