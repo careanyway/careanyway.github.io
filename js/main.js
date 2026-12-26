@@ -3,7 +3,7 @@
 import { CATEGORIES } from './categories.js';
 import { loadPlaces } from './data.js';
 import { applyFilters, choices, emptyFilters, extraFilterCount } from './filters.js';
-import { formatDate, number, t, tn } from './i18n.js';
+import { formatDate, number, rtl, t, tn } from './i18n.js';
 import { createMap } from './map.js';
 import { loadNear, loadState, loadSummary, locate, setStaleDays } from './national.js';
 import { findMe, milesBetween } from './near.js';
@@ -81,9 +81,9 @@ export function start(config, links) {
     },
     getPadding: () => ({
       top: phone.matches ? $('cover').offsetHeight : 8,
-      right: 0,
+      right: rtl && desktop.matches && state.place ? 400 : 0,
       bottom: phone.matches ? sheet.coveredHeight() + 24 : 0,
-      left: desktop.matches && state.place ? 400 : 0,
+      left: !rtl && desktop.matches && state.place ? 400 : 0,
     }),
   });
   if (!map) {
@@ -554,5 +554,10 @@ export function start(config, links) {
     ready = true;
   });
 
-  load({ useView: true });
+  load({ useView: true }).then(() => {
+    // The start page's "Near me" button leads here.
+    if (location.hash !== '#near-me') return;
+    history.replaceState(null, '', location.pathname + location.search);
+    askNearMe();
+  });
 }

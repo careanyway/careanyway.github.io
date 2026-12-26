@@ -1,4 +1,4 @@
-// The language menu and the Day/Night button. Each choice is saved only on this device.
+// The language menu and the sun and moon button. Each choice is saved only on this device.
 import { lang, t } from './i18n.js';
 
 function save(key, value) {
@@ -11,20 +11,27 @@ function save(key, value) {
   }
 }
 
+/** Saves the language and loads the page again. The web address keeps the place on screen. */
+export function changeLanguage(to) {
+  const saved = save('lang', to);
+  if (saved) location.reload();
+  return saved;
+}
+
 export function setUpSettings() {
   const menu = document.getElementById('lang');
   menu.value = lang;
   menu.addEventListener('change', () => {
-    if (save('lang', menu.value)) location.reload(); // the web address keeps the place on screen
-    else menu.value = lang;
+    if (!changeLanguage(menu.value)) menu.value = lang;
   });
 
   const root = document.documentElement;
   const button = document.getElementById('theme');
   const describe = () => {
     const night = root.dataset.theme === 'dark';
-    button.querySelector('.tool-text').textContent = night ? t('Day') : t('Night');
-    button.setAttribute('aria-label', night ? t('Switch to Day colors') : t('Switch to Night colors'));
+    const label = night ? t('Switch to Day colors') : t('Switch to Night colors');
+    button.setAttribute('aria-label', label);
+    button.title = label;
   };
   button.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';

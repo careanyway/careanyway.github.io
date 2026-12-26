@@ -3,8 +3,8 @@ import { setUpSettings } from './settings.js';
 
 // SITE SETTINGS. This is the only place you need to edit to set up the site.
 export const CONFIG = {
-  siteName: 'Naperville Health Access Map',
-  authorName: '',            // Shown on the About page, for example 'First Last'
+  siteName: 'Open Clinic Map',
+  authorName: '',            // Shown on the start page and the About page. A first name is enough
   contactEmail: '',          // Used by "Report a mistake"
   suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)
   startPlace: 'Naperville, IL',  // The area shown first. mapCenter must be the same place.
@@ -52,4 +52,6 @@ if (document.getElementById('app')) {
   import('./main.js').then((main) => main.start(CONFIG, links));
 } else if (document.getElementById('states')) {
   import('./states.js').then((page) => page.start());
+} else if (document.getElementById('start')) {
+  import('./start.js').then((page) => page.start(CONFIG));
 }

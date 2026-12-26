@@ -11,7 +11,7 @@ export async function start() {
   try {
     const { date, total, states } = await loadSummary();
     const fill = (id, list) => document.getElementById(id).replaceChildren(...list.map((s) =>
-      h('li', {}, h('a', { href: `index.html?state=${s.code}` },
+      h('li', {}, h('a', { href: `map.html?state=${s.code}` },
         h('span', {}, s.name), ' ',
         h('span', { class: 'leader', 'aria-hidden': 'true' }),
         h('span', { class: 'state-count' }, number(s.count))))));

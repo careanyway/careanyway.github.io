@@ -1,6 +1,6 @@
-# Naperville Health Access Map
+# Open Clinic Map
 
-A free website that helps people find free and low-cost health care anywhere in the United States. It works in six languages, with Day and Night colors, and has a guide to a first visit that you can print.
+A free website that helps people find free and low-cost health care anywhere in the United States. It works in eleven languages, with Day and Night colors, and has a guide to a first visit that you can print. It started as the Naperville Health Access Map.
 
 It is plain HTML, CSS, and JavaScript. There is nothing to build, no server, no accounts, and no API keys.
 
@@ -31,7 +31,7 @@ npx serve
 
 With the first one, go to `http://localhost:8000`. The second one prints its address.
 
-To see the site with fake sample data, add `?sample=1` to the address: `http://localhost:8000/?sample=1`. A red banner shows that nothing on the page is real.
+To see the site with fake sample data, add `?sample=1` to the address of the map: `http://localhost:8000/map.html?sample=1`. A red banner shows that nothing on the page is real.
 
 ## Set up your details
 
@@ -40,7 +40,7 @@ Open `js/app.js`. All settings are at the top:
 | Setting | What it does |
 | --- | --- |
 | `siteName` | Name shown at the top of each page |
-| `authorName` | Your name on the About page. If blank, it says "a high school student" |
+| `authorName` | Your name on the start page and the About page. A first name is enough. If blank, no name is shown |
 | `contactEmail` | Used by "Report a mistake" and shown on the About page |
 | `suggestFormUrl` | Used by "Suggest a place". A Google Form link works |
 | `startPlace`, `mapCenter`, `mapZoom` | The city shown first. `startPlace` and `mapCenter` must be the same place |
@@ -48,9 +48,22 @@ Open `js/app.js`. All settings are at the top:
 
 This information is public once the site is online. Use an email address made for this project, not your personal one.
 
-The page titles, the descriptions for search engines, and the GoatCounter code are in each page: `index.html`, `first-visit.html`, `states.html`, and `about.html`.
+The page titles, the descriptions for search engines, and the GoatCounter code are in each page: `index.html`, `map.html`, `first-visit.html`, `states.html`, and `about.html`.
 
-To rename the site, change `siteName` and then search all four pages for the old name.
+To rename the site, change `siteName` and then search all five pages for the old name.
+
+### Your photo
+
+The start page shows a photo of you, `images/maker.webp`. Anyone can see it once the site is online, so ask a parent or guardian first. To take it out, delete the `<img>` line inside `maker-note` in `index.html`, and delete the file. If the site was already on GitHub, old copies can stay in its history.
+
+## The start page
+
+`index.html` is a scrolling introduction. A map pin opens onto a road at night, and the light from the road turns into a line that runs through the links.
+
+- The page scrolls as normal. `js/start.js` moves the drawings to follow it. No animation library is used.
+- The line finds its own way. It passes through every element marked `data-way`, so you can add or remove a section and it will adjust.
+- People who turn on "reduce motion" on their device get the same page without movement. So do people without JavaScript.
+- The search box comes first, so nobody has to watch an animation to find care.
 
 ## Update the official list
 
@@ -83,7 +96,7 @@ The script prints how many places it kept and why it left others out. It leaves 
 
 The words on the site are in English in the code. Each file in `data/lang/` holds one translation, with the English phrase on the left and the translation on the right.
 
-**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html`, `first-visit.html`, and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
+**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html`, `map.html`, `first-visit.html`, and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
 
 If you change any English words on the site, run this to see what needs translating again:
 
@@ -91,7 +104,7 @@ If you change any English words on the site, run this to see what needs translat
 node scripts/check-translations.mjs
 ```
 
-To add a language, add its code to `js/boot.js` and `js/i18n.js`, add it to the menu in all four pages, and make its file in `data/lang/`. Languages written right to left, such as Arabic and Urdu, also need layout work. The About page is in English only.
+To add a language, add its code to `js/boot.js` and `js/i18n.js`, add it to the menu in all five pages and to the big list on the start page, and make its file in `data/lang/`. If it is written right to left, like Arabic and Urdu, also add it to the `root.dir` line in `js/boot.js`, and the layout will flip. The About page is in English only.
 
 ## Add or edit a place
 
@@ -235,14 +248,15 @@ It looks for missing fields, pins far from their ZIP code, badly written phone n
 [GoatCounter](https://www.goatcounter.com) counts visits without cookies.
 
 1. Create an account and choose a code.
-2. In each of the four pages, find the GoatCounter comment near the top.
+2. In each of the five pages, find the GoatCounter comment near the top.
 3. Replace `YOURCODE`, then delete the `<!--` line and the `-->` line, and the words between them that are not scripts.
 4. Keep the short first script. It stops GoatCounter from recording what people type in the search box.
 5. In the Privacy section of `about.html`, add: "We count page visits with GoatCounter, which does not use cookies."
 
 ## Tests to run by hand
 
-- Open `/?sample=1` on a phone. Tap "Show map", drag the panel, tap a pin, and use the filters.
+- Scroll the start page from top to bottom on a phone, then search from it.
+- Open `/map.html?sample=1` on a phone. Tap "Show map", drag the panel, tap a pin, and use the filters.
 - Use only the Tab, Enter, and Escape keys on a computer.
 - Open the site without `?sample=1` and check that no sample places appear.
 - Search for a city, a ZIP code, and a state.
@@ -252,11 +266,14 @@ It looks for missing fields, pins far from their ZIP code, badly written phone n
 ## Files
 
 ```
-index.html                  Map page
+index.html                  Start page
+map.html                    Map page
 first-visit.html            Guide to a first visit: what to ask, what to bring, what it costs
 states.html                 List of every state
 about.html                  About page
-css/styles.css              All styles. Colors and sizes are at the top. The look is a phone book: yellow, black lines, big numbers
+css/styles.css              All styles. Colors and sizes are at the top. The look is a phone book in light blue and black
+css/start.css, js/start.js  The start page and its scrolling scene
+images/                     Photos for the start page
 js/app.js                   Settings
 js/categories.js            Kinds of places
 js/main.js                  Runs the map page
@@ -267,7 +284,7 @@ js/ui.js, js/sheet.js       The list, details, and the phone panel
 js/near.js                  Near me
 js/where.js, js/national.js City, state, and ZIP code search, and the official list
 js/states.js                Fills in the list of states
-js/boot.js, js/settings.js  Language menu and Day/Night button
+js/boot.js, js/settings.js  Language menu and the sun and moon button
 js/i18n.js                  Shows the translated words
 data/places.json            Places you checked yourself
 data/us/                    The official list, cities, and ZIP codes. Made by a script, so do not edit
@@ -291,5 +308,7 @@ scripts/update-national-data.mjs  Gets a new copy of the official list
 Health center data from the U.S. Health Resources and Services Administration. City and ZIP code data from the U.S. Census Bureau. Neither agency runs or endorses this site.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). The lettering is [Libre Franklin](https://github.com/impallari/Libre-Franklin), under the SIL Open Font License.
+
+Photos from [Pexels](https://www.pexels.com/license/), cropped, the first three tinted blue: [road](https://www.pexels.com/photo/39300553/) by @ofabricio25, [neighborhood](https://www.pexels.com/photo/40146246/) by @tomfisk, [phone](https://www.pexels.com/photo/8717390/) by @cottonbro, [stethoscope](https://www.pexels.com/photo/12512669/) by @etatics-inc.
 
 OpenStreetMap's map images are free but run on donations. If the site ever gets very busy, read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).

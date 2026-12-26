@@ -19,14 +19,14 @@ const { CATEGORIES } = await import(`data:text/javascript,${encodeURIComponent(a
 for (const c of CATEGORIES) for (const text of [c.label, c.short, c.description]) keys.set(text, false);
 for (const text of ['Free', 'Sliding scale']) keys.set(text, false);
 
-const NOT_WORDS = /^([\d$,]+|1-800-222-1222|English|Español|简体中文|Tiếng Việt|Polski|Tagalog|Naperville Health Access Map|Find a Health Center|[\s·.,|]*)$/;
-for (const page of ['index.html', 'first-visit.html', 'states.html', 'about.html']) {
+const NOT_WORDS = /^([\d$,]+|1-800-222-1222|English|Español|简体中文|Tiếng Việt|Polski|Tagalog|日本語|العربية|Русский|हिन्दी|اردو|Naperville, IL|Open Clinic Map|Find a Health Center|[\s·.,|]*)$/;
+for (const page of ['index.html', 'map.html', 'first-visit.html', 'states.html', 'about.html']) {
   let html = (await readFile(join(root, page), 'utf8')).replace(/<!--[\s\S]*?-->|<head>[\s\S]*?<\/head>/g, '');
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>|<ul[^>]*translate="no"[\s\S]*?<\/ul>/g, '');
   // The About page is in English for now, apart from its header, footer, and note.
   if (page === 'about.html') html = html.replace(/<h1>[\s\S]*<\/main>/, '');
   for (const [, text] of html.matchAll(/>([^<>]+)</g)) if (!NOT_WORDS.test(clean(text))) keys.set(clean(text), false);
-  for (const [, text] of html.matchAll(/(?:aria-label|placeholder|title)="([^"]+)"/g)) keys.set(clean(text), false);
+  for (const [, text] of html.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]+)"/g)) if (!NOT_WORDS.test(text)) keys.set(clean(text), false);
 }
 
 if (process.argv.includes('--list')) {

@@ -1,0 +1,174 @@
+/* The start page. A map pin opens onto a road at night, and the light from that road becomes a line
+   that runs down the page through every link. js/start.js moves things as the page scrolls.
+   Without scripts, or with "reduce motion" on, everything is simply there. ("motion" is set in js/boot.js.) */
+
+.start-page {
+  --sky: #A6D8FF;
+  --stage: var(--cover);
+  --stage-ink: var(--on-cover);
+  --ground: #EDF7FF;
+  --road: #111111;
+  --glow: #5DB8FF;
+  overflow-x: clip;
+  background: var(--ground);
+}
+[data-theme="dark"] .start-page { --ground: #07090B; --road: #A6D8FF; --glow: #2E93E6; }
+.start-page .site-header { position: relative; z-index: 3; }
+
+.huge { font-weight: 850; letter-spacing: -.035em; line-height: .95; text-wrap: balance; overflow-wrap: break-word; }
+:root:is(:lang(zh), :lang(ja), :lang(ar), :lang(ur), :lang(hi)) .huge { letter-spacing: 0; line-height: 1.3; }
+
+/* 1 Opening scene ------------------------------------------------------------- */
+.hero { position: relative; color: var(--stage-ink); }
+.stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--stage); }
+.hero-text { position: relative; z-index: 1; padding: 22px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.hero h1 { font-size: clamp(2.75rem, 13.2vw, 4.25rem); }
+:root:is(:lang(ar), :lang(ur), :lang(hi), :lang(ru), :lang(pl)) .hero h1 { font-size: clamp(2.125rem, 10vw, 3.5rem); }
+.hero-lead { max-width: 25em; margin-top: 14px; font-size: 1.125rem; line-height: 1.4; text-wrap: pretty; }
+.hero-search { max-width: 480px; margin-top: 18px; }
+.hero-search .where-label { position: static; display: block; width: auto; height: auto; margin-bottom: 6px; clip-path: none; font-weight: 600; white-space: normal; }
+.hero-search .near-me { display: inline-flex; align-items: center; text-decoration: none; }
+
+.window { position: relative; overflow: hidden; justify-self: center; width: min(52vw, 300px); aspect-ratio: 24 / 30.5; margin: 24px 0; background: #07121C; clip-path: url(#pin-shape); }
+.window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 40%; }
+.pin-slot { display: none; }
+.promise { grid-column: 1 / -1; padding: 56px 16px; background: #07090B; color: #FFFFFF; }
+.promise .huge { max-width: 12em; margin-inline: auto; font-size: clamp(2.375rem, 7.4vw, 6rem); text-align: center; }
+.promise p:last-child { margin-top: 28px; text-align: center; }
+.promise a { color: #FFFFFF; font-size: 1.125rem; font-weight: 600; }
+
+@media (min-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; min-height: min(100vh - 92px, 820px); }
+  .hero-text { padding: 0 24px 40px clamp(24px, 6vw, 110px); }
+  [dir="rtl"] .hero-text { padding: 0 clamp(24px, 6vw, 110px) 40px 24px; }
+  .hero h1 { font-size: clamp(4rem, 8.1vw, 8.25rem); }
+  :root:is(:lang(ar), :lang(ur), :lang(hi), :lang(ru), :lang(pl)) .hero h1 { font-size: clamp(3rem, 6vw, 6.5rem); }
+  .hero-lead { margin-top: 24px; font-size: 1.375rem; }
+  .hero-search { margin-top: 28px; }
+}
+
+@media (min-width: 760px) { html:not(.motion) .hero-text { padding-top: 40px; } }
+
+/* The moving version */
+.motion .hero { height: 330vh; }
+.motion .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; grid-template-rows: auto minmax(0, 1fr); }
+.motion .pin-slot { display: block; align-self: stretch; margin: 18px 0; }
+.motion .window { position: absolute; z-index: 2; inset: 0; justify-self: stretch; width: auto; margin: 0; aspect-ratio: auto; pointer-events: none; will-change: clip-path; }
+.motion .window:not(.is-ready) { visibility: hidden; }
+.motion .window img { inset: 0 auto auto 0; height: auto; max-width: none; object-fit: fill; transform-origin: 0 0; will-change: transform; }
+.motion .window::after { content: ""; position: absolute; inset: 0; background: rgb(3 8 13 / var(--shade, 0)); }
+.motion .promise { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; padding: 24px 16px; background: none; opacity: 0; visibility: hidden; }
+.motion .promise.is-on { opacity: 1; visibility: visible; }
+.promise .word { opacity: calc(.22 + .78 * var(--lit, 1)); }
+.motion .promise p:last-child { opacity: 0; transform: translateY(12px); transition: opacity 300ms, transform 500ms var(--slide); }
+.motion .promise.is-read p:last-child { opacity: 1; transform: none; }
+@media (max-width: 759.98px) {
+  /* Leaves room for the header above and the phone's own bars, so the pin is on the first screen. */
+  .motion .pin-slot { margin: 16px 0 calc(100lvh - 100svh + 150px); min-height: 150px; }
+}
+@media (min-width: 760px) {
+  .motion .stage { grid-template-rows: minmax(0, 1fr); }
+  .motion .hero-text { padding-bottom: 92px; }
+  .motion .pin-slot { margin-block: 5vh calc(5vh + 92px); margin-inline-end: 5vw; }
+}
+
+/* 2 The route ------------------------------------------------------------------- */
+.journey { position: relative; overflow-x: clip; padding-top: 1px; } /* clip: the glow must not widen the page in right-to-left languages */
+.route { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.route-plan { stroke: var(--road); stroke-width: 3; stroke-dasharray: 1 13; opacity: .4; }
+.route-halo { stroke: var(--glow); stroke-width: 24; opacity: .2; }
+.route-glow { stroke: var(--glow); stroke-width: 13; opacity: .45; }
+.route-line { stroke: var(--road); stroke-width: 5; }
+.route-dot { position: absolute; z-index: 0; top: -70px; left: -70px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0 7px, var(--glow) 8px 11px, color-mix(in srgb, var(--glow) 45%, transparent) 12px, transparent 68%); pointer-events: none; visibility: hidden; }
+.journey > :not(.route, .route-dot) { position: relative; z-index: 1; }
+
+.stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; padding: 72px 16px 0; }
+.stop-media { position: relative; overflow: hidden; width: 78%; aspect-ratio: 1.15; background: #0A3357; }
+.stop:nth-of-type(even) .stop-media { justify-self: end; }
+.stop-media img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; }
+.stop-text { padding-inline-start: 40px; }
+.stop h2 { font-size: clamp(2.5rem, 11.5vw, 3.5rem); }
+.stop h2 a { color: inherit; text-decoration: none; }
+.stop h2 a::after { content: ""; position: absolute; z-index: 2; inset: 0; }
+.stop h2 a:focus-visible { outline: none; }
+.stop:has(h2 a:focus-visible) { outline: 3px solid var(--link); outline-offset: 8px; }
+.stop p { max-width: 24em; margin-top: 14px; font-size: 1.125rem; text-wrap: pretty; }
+.stop .go { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.go .icon { width: 26px; height: 26px; transition: transform 300ms var(--slide); }
+[dir="rtl"] .go .icon { transform: scaleX(-1); }
+.go span { min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) {
+  .stop:hover .go .icon { transform: translateX(10px); }
+  [dir="rtl"] .stop:hover .go .icon { transform: scaleX(-1) translateX(10px); }
+  .stop-media img { transition: scale 900ms var(--slide); }
+  .stop:hover .stop-media img { scale: 1.05; }
+}
+@media (min-width: 760px) {
+  .stop { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 0; max-width: 1280px; margin-inline: auto; padding: 220px clamp(24px, 6vw, 110px) 0; }
+  .stop:first-of-type { padding-top: 160px; }
+  .stop-media { width: 88%; }
+  .stop:nth-of-type(even) .stop-media { grid-column: 2; }
+  .stop:nth-of-type(even) .stop-text { grid-column: 1; grid-row: 1; }
+  .stop-text { padding-inline-start: 0; }
+  .stop h2 { font-size: clamp(3.25rem, 6.4vw, 6.25rem); }
+  .stop p { font-size: 1.3125rem; }
+}
+/* Pictures open like a shutter when the line reaches them. */
+.motion .stop-media { clip-path: inset(0 0 100% 0); transition: clip-path 1100ms var(--slide); }
+.motion .stop.is-here .stop-media { clip-path: inset(0); }
+.motion .rise { opacity: 0; transform: translateY(48px); transition: opacity 600ms, transform 900ms var(--slide); }
+.motion .is-here .rise { opacity: 1; transform: none; }
+.motion .is-here .rise + .rise { transition-delay: 90ms; }
+.motion .is-here .rise + .rise + .rise { transition-delay: 170ms; }
+
+/* 3 A wall of states -------------------------------------------------------------- */
+.wall { padding: 96px 16px 0; padding-inline-start: 56px; }
+.wall h2 { font-size: clamp(2.5rem, 11.5vw, 3.5rem); }
+.wall-list { display: flex; flex-wrap: wrap; gap: 0 .55em; margin-top: 26px; direction: ltr; font-size: min(1.5rem, 9.5vw); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.wall-list a { display: inline-block; padding: 5px 0; color: var(--ink); text-decoration: none; opacity: calc(.5 + .5 * var(--lit, 1)); }
+.motion .wall-list a { transition: opacity 500ms; }
+.wall-list a:focus-visible { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .wall-list a:hover { opacity: 1; color: var(--link); text-decoration: underline; text-decoration-thickness: 4px; } }
+.wall > p { margin-top: 24px; font-size: 1.125rem; font-weight: 600; }
+.wall > p a { display: inline-block; padding: 10px 0; color: var(--ink); }
+@media (min-width: 760px) {
+  .wall { max-width: 1280px; margin-inline: auto; padding: 200px clamp(24px, 6vw, 110px) 0; padding-inline-start: calc(clamp(24px, 6vw, 110px) + 70px); }
+  .wall h2 { font-size: clamp(3.25rem, 6.4vw, 6.25rem); }
+  .wall-list { margin-top: 40px; font-size: clamp(2rem, 3.5vw, 3.25rem); }
+}
+
+/* 4 Languages, sliding past ---------------------------------------------------------- */
+.tongues { margin-top: 110px; padding: 40px 0 44px; background: #A6D8FF; color: #111111; }
+[data-theme="dark"] .tongues { background: #111A21; color: #A6D8FF; }
+.tongues h2 { padding-inline: 16px; font-size: 1.25rem; letter-spacing: -.01em; }
+.tongues .translation-note { padding-inline: 16px; color: inherit; }
+.tongue-row { overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
+.tongue-row::-webkit-scrollbar { display: none; }
+.tongue-row ul { display: flex; gap: .5em; width: max-content; padding: 8px 16px; font-size: clamp(2.75rem, 8.5vw, 7rem); }
+.tongue-row button { min-height: 44px; padding: 0 .04em; border: 0; background: none; font-weight: 850; letter-spacing: -.03em; line-height: 1.35; white-space: nowrap; }
+.tongue-row button:is([lang="ar"], [lang="ur"], [lang="hi"]) { letter-spacing: 0; }
+.tongue-row button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: .14em; }
+@media (hover: hover) and (pointer: fine) { .tongue-row button:hover { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: .14em; } }
+@media (min-width: 760px) { .tongues { margin-top: 180px; padding-block: 56px 64px; } .tongues :is(h2, .translation-note) { padding-inline: clamp(24px, 6vw, 110px); } .tongues h2 { font-size: 1.5rem; } .tongue-row ul { padding-inline: clamp(24px, 6vw, 110px); } }
+
+/* 5 Who made it ------------------------------------------------------------------------ */
+.maker-note { display: grid; align-items: center; grid-template-columns: 112px minmax(0, 1fr); gap: 22px; max-width: 760px; margin-inline: auto; padding: 96px 16px 0; }
+.maker-note img { display: block; width: 100%; height: auto; clip-path: url(#pin-shape); }
+.maker-note h2 { font-size: 1.5rem; }
+.maker-note p { margin-top: 8px; text-wrap: pretty; }
+.maker-note p a { display: inline-block; padding: 6px 0; color: var(--ink); font-weight: 600; }
+@media (min-width: 760px) { .maker-note { grid-template-columns: 170px minmax(0, 1fr); gap: 40px; padding-top: 190px; } .maker-note h2 { font-size: 2rem; } .maker-note p { font-size: 1.1875rem; } }
+
+/* 6 Arrival ------------------------------------------------------------------------------- */
+.arrive { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 110px 16px 96px; text-align: center; }
+.arrive-pin { width: 92px; height: 117px; fill: var(--road); }
+.arrive-pin .plus { fill: none; stroke: var(--ground); stroke-width: 3.5; }
+.arrive h2 { max-width: 100%; margin-top: 26px; font-size: clamp(min(2.75rem, 14vw), 9.4vw, 8rem); }
+.arrive .btn { min-height: 64px; margin-top: 32px; padding: 12px 34px; font-size: 1.375rem; font-weight: 800; }
+.motion .arrive-pin { transform: translateY(-60px); opacity: 0; transition: transform 700ms cubic-bezier(.3, 1.35, .5, 1), opacity 200ms; }
+.motion .is-here .arrive-pin { transform: none; opacity: 1; }
+@media (min-width: 760px) { .arrive { padding: 190px 24px 150px; } }
+
+.start-page .footer { position: relative; z-index: 1; padding-inline: max(16px, env(safe-area-inset-left)); background: var(--page); }
+@media (min-width: 760px) { .start-page .footer { padding-inline: clamp(24px, 6vw, 110px); } }

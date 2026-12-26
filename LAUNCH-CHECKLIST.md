@@ -5,7 +5,9 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 ## Before you start
 
 - [ ] Open `js/app.js` and fill in `authorName`, `contactEmail`, and `suggestFormUrl`.
-- [ ] Choose a name that fits the whole country, and change it (see "Set up your details" in the README).
+- [x] Choose a name that fits the whole country: Open Clinic Map.
+- [ ] Search the web and the U.S. trademark database for "Open Clinic Map" once more before you print or buy anything with the name.
+- [ ] Decide with a parent or guardian if your photo and name should be public. Both are easy to leave out (see "Your photo" in the README).
 - [ ] Open `about.html` and make sure every sentence is true for you.
 - [ ] Run `node scripts/update-national-data.mjs` so the official list is fresh on launch day.
 - [ ] Pick 10 places from the official list in different states and call them. Are the phone numbers right?
@@ -37,7 +39,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 ## 4. Put it online
 
 - [ ] Deploy for free on GitHub Pages or Netlify, with a short, clean link.
-- [ ] Open the link on a phone and check the map, search, Near me, and the About page.
+- [ ] Open the link on a phone and check the start page, the map, search, Near me, and the About page.
 
 ## 5. Count visits
 

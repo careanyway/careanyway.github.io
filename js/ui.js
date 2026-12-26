@@ -6,6 +6,9 @@ import { COST_LABELS } from './filters.js';
 import { formatDate, lang, number, t, tn } from './i18n.js';
 import { HRSA_ABOUT } from './national.js';
 
+/** Keeps a phone number on one line, with an invisible joiner after each dash. */
+const unbroken = (phone) => (phone || '').replace(/-/g, '-\u2060');
+
 const ICONS = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -143,7 +146,7 @@ export function renderList(el, places, { selectedId, distances, numbered, showKi
       showKind && h('div', { class: 'place-kind' }, categoryPill(categoryFor(p.category)),
         p.official ? h('span', { class: 'from-list' }, t('Official list')) : badge(p)),
       call && h('a', { class: 'btn btn-call place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
-        t('Call {phone}', { phone: p.phone })));
+        t('Call {phone}', { phone: unbroken(p.phone) })));
   }));
 }
 
@@ -228,7 +231,7 @@ export function renderDetail(el, place, { miles, from, reportHref, onClose, onSh
         miles != null && h('p', { class: 'detail-address' }, from(formatMiles(miles))),
         !place.official && h('div', { class: 'detail-verified' }, badge(place, verifiedText(place)), place.isStale && h('span', {}, verifiedText(place)))),
       h('div', { class: 'actions' },
-        actionLink(t('Call {phone}', { phone: place.phone }), phoneHref(place.phone), true),
+        actionLink(t('Call {phone}', { phone: unbroken(place.phone) }), phoneHref(place.phone), true),
         actionLink(t('Directions'), directions),
         actionLink(t('Website'), place.website)),
       place.official && h('p', { class: 'detail-source' }, h('span', {},

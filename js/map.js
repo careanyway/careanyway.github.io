@@ -1,7 +1,7 @@
 // Everything that touches Leaflet. If Leaflet did not load, createMap returns null
 // and the rest of the site keeps working as a list.
 import { categoryFor } from './categories.js';
-import { number, t, tn } from './i18n.js';
+import { number, rtl, t, tn } from './i18n.js';
 
 // Holds every U.S. state and territory, from Palau to Puerto Rico, without the map repeating.
 const WORLD = [[-65, -185], [80, 185]];
@@ -39,7 +39,9 @@ export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPaddi
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', t('Interactive map. Every place on it is also in the list.'));
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  L.control.zoom({ position: 'bottomright', zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out') }).addTo(map);
+  const corner = rtl ? 'bottomleft' : 'bottomright'; // the side away from the list and details
+  map.attributionControl.setPosition(corner);
+  L.control.zoom({ position: corner, zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out') }).addTo(map);
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     referrerPolicy: 'strict-origin-when-cross-origin', // OpenStreetMap asks sites to identify themselves
@@ -68,7 +70,7 @@ export function createMap(el, { center, zoom, onSelect, onMove, onDrag, getPaddi
     return new LabelledIcon({
       // Next to numbered pins, a bare number would look like a place in the list.
       html: `<span>${numberedPins ? tn('{n} places', children.length) : number(children.length)}</span>`,
-      label: t('{n} places here. Zoom in to see them.', { n: number(children.length) }),
+      label: `${tn('{n} places', children.length)}. ${t('Zoom in to see them.')}`,
       className: `cluster${numberedPins ? ' is-words' : ''}${holdsSelected ? ' is-selected' : ''}`,
       iconSize: [numberedPins ? 88 : 44, 44],
     });

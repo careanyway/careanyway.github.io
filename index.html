@@ -3,43 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Naperville Health Access Map</title>
-  <meta name="description" content="Find community health centers and free or low-cost clinics by city, state, or ZIP code, anywhere in the United States. Every listing shows where its details came from.">
+  <title>Open Clinic Map | Find care you can afford</title>
+  <meta name="description" content="Find low-cost health centers in every U.S. state, on one free map. They must see you even if you cannot pay.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#111111">
   <script src="js/boot.js"></script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFD23F' d='M0 0h32v32H0z'/%3E%3Cpath d='M16 30S5 20 5 12.5a11 11 0 0 1 22 0C27 20 16 30 16 30z' fill='%23111'/%3E%3Cpath d='M16 7.5v10M11 12.5h10' stroke='%23FFD23F' stroke-width='3.5'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238ECDFF' d='M0 0h32v32H0z'/%3E%3Cpath d='M16 30S5 20 5 12.5a11 11 0 0 1 22 0C27 20 16 30 16 30z' fill='%23111'/%3E%3Cpath d='M16 7.5v10M11 12.5h10' stroke='%238ECDFF' stroke-width='3.5'/%3E%3C/svg%3E">
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/libre-franklin@6.0.0/files/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous">
   <link rel="stylesheet" href="css/styles.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/start.css">
+  <link rel="preload" as="image" type="image/webp" href="images/road-small.webp" imagesrcset="images/road-small.webp 900w, images/road.webp 1500w" imagesizes="max(100vw, 88vh)" fetchpriority="high">
   <script type="module" src="js/app.js"></script>
-  <link rel="modulepreload" href="js/main.js">
-  <link rel="modulepreload" href="js/categories.js">
-  <link rel="modulepreload" href="js/data.js">
-  <link rel="modulepreload" href="js/filters.js">
-  <link rel="modulepreload" href="js/i18n.js">
-  <link rel="modulepreload" href="js/map.js">
-  <link rel="modulepreload" href="js/national.js">
-  <link rel="modulepreload" href="js/near.js">
-  <link rel="modulepreload" href="js/settings.js">
-  <link rel="modulepreload" href="js/sheet.js">
-  <link rel="modulepreload" href="js/ui.js">
-  <link rel="modulepreload" href="js/url.js">
-  <link rel="modulepreload" href="js/where.js">
-  <link rel="preload" href="data/us/index.json" as="fetch" crossorigin="anonymous">
+  <link rel="modulepreload" href="js/start.js">
 
-  <!-- Privacy-friendly visit counts (GoatCounter). To turn on: create a free account at
-       goatcounter.com, replace YOURCODE below, and remove the comment marks around both scripts.
-       Do the same in about.html.
+  <!-- Privacy-friendly visit counts (GoatCounter). See map.html and README.md.
   <script>window.goatcounter = { path: () => location.pathname }; // leaves out what people search for</script>
   <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   -->
 </head>
-<body class="map-page">
-  <a class="skip-link" href="#results">Skip to the list of places</a>
+<body class="start-page">
+  <a class="skip-link" href="#start">Skip to the main text</a>
 
   <aside class="emergency" aria-label="Emergency numbers">
     <p><span>Emergency</span> <a href="tel:911">911</a></p>
@@ -50,9 +33,9 @@
   <header class="site-header">
     <a class="brand" href="index.html">
       <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="brand-pin" d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="brand-plus" d="M16 7v11M10.5 12.5h11"/></svg>
-      <span data-config="siteName" translate="no">Naperville Health Access Map</span>
+      <span data-config="siteName" translate="no">Open Clinic Map</span>
     </a>
-    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="index.html" aria-current="page">Map</a><a class="nav-link" href="first-visit.html">First visit</a><a class="nav-link" href="states.html">States</a><a class="nav-link" href="about.html">About</a></nav>
+    <nav class="site-nav" aria-label="Main"><a class="nav-link" href="map.html">Map</a><a class="nav-link" href="first-visit.html">First visit</a><a class="nav-link" href="states.html">States</a><a class="nav-link" href="about.html">About</a></nav>
     <div class="site-tools">
       <label class="tool lang-tool">
         <span class="sr-only">Language</span>
@@ -63,139 +46,186 @@
           <option value="vi" lang="vi">Tiếng Việt</option>
           <option value="pl" lang="pl">Polski</option>
           <option value="tl" lang="tl">Tagalog</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="ar" lang="ar">العربية</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="ur" lang="ur">اردو</option>
         </select>
         <svg class="icon lang-chevron" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </label>
-      <button id="theme" class="tool" type="button"><span class="tool-text">Night</span></button>
+      <button id="theme" class="tool theme-tool" type="button" aria-label="Switch to Night colors"><svg class="icon icon-moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg><svg class="icon icon-sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg></button>
     </div>
   </header>
 
-  <section id="sample-banner" class="sample-banner" aria-label="Notice" hidden>Sample data. These are not real places.</section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="pin-shape" clipPathUnits="objectBoundingBox"><path d="M.5 1S0 .656 0 .393A.5 .393 0 0 1 1 .393C1 .656 .5 1 .5 1z"/></clipPath></svg>
 
-  <div class="layout" id="app">
-    <div class="panel" id="panel">
-      <div class="controls" id="cover" role="search" aria-label="Places">
-        <h1 class="tagline">Find a low-cost health center</h1>
-        <label class="where-label" for="where">City, state, or ZIP code</label>
-        <div class="searchrow">
-          <div class="searchbar">
-            <input id="where" name="where" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list" placeholder="City, state, or ZIP code" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
-            <button id="where-clear" class="icon-btn" type="button" aria-label="Clear" hidden>
-              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            </button>
-            <div id="where-popup" class="where-popup" hidden>
-              <ul id="where-list" role="listbox" aria-label="Suggestions"></ul>
-              <p id="where-message" class="where-message" role="status" hidden></p>
-            </div>
+  <main id="start" tabindex="-1">
+    <section id="hero" class="hero">
+      <div id="stage" class="stage">
+        <div id="hero-text" class="hero-text">
+          <h1 class="huge">Find care you can afford</h1>
+          <p class="hero-lead">Low-cost health centers in every state, on one free map.</p>
+          <form class="hero-search" action="map.html" role="search" aria-label="Places">
+            <label class="where-label" for="where">City, state, or ZIP code</label>
+            <div class="searchrow">
+        <div class="searchbar">
+          <input id="where" name="near" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list" placeholder="Naperville, IL" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+          <button id="where-clear" class="icon-btn" type="button" aria-label="Clear" hidden>
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <div id="where-popup" class="where-popup" hidden>
+            <ul id="where-list" role="listbox" aria-label="Suggestions"></ul>
+            <p id="where-message" class="where-message" role="status" hidden></p>
           </div>
-          <button id="near-me" class="near-me" type="button" aria-pressed="false" disabled><span>Near me</span></button>
         </div>
-      </div>
-
-      <div class="sheet" id="sheet">
-        <button id="sheet-handle" class="sheet-handle only-mobile" type="button" aria-label="Results panel size"></button>
-        <div class="sheet-scroll" id="sheet-scroll">
-          <main id="results" tabindex="-1" aria-busy="true">
-            <div id="list-view">
-              <div class="results-head" id="results-head">
-                <div>
-                  <h2 id="count" class="results-count">Loading places…</h2>
-                  <p id="order" class="results-order"></p>
-                </div>
-                <button id="view-toggle" class="btn view-toggle only-mobile" type="button">Show map</button>
-              </div>
-              <div id="source-note" hidden>
-                <p class="fee-note"><span>They charge by income, and must see you even if you cannot pay.</span> <a href="first-visit.html#cost">How the cost works</a></p>
-                <p class="source-note"><span id="source-text"></span> <strong>Always call first.</strong></p>
-              </div>
-              <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
-              <details id="narrow" class="narrow" hidden>
-                <summary><span>Search or filter this list</span></summary>
-                <div class="narrow-body">
-                  <div id="list-search" class="list-search">
-                    <label class="sr-only" for="q">Search this list by name or address</label>
-                    <input id="q" name="q" type="search" placeholder="Name or street…" autocomplete="off" spellcheck="false" enterkeyhint="search">
-                    <button id="q-clear" class="icon-btn" type="button" aria-label="Clear the name search" hidden>
-                      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                  </div>
-                  <div id="chips" class="chips" role="group" aria-label="Quick filters"></div>
-                  <button id="filters-open" class="text-btn only-mobile" type="button" aria-haspopup="dialog">Filters</button>
-                  <button id="filters-toggle" class="text-btn disclosure not-mobile" type="button" aria-expanded="false" aria-controls="filters-inline">
-                    <span>More filters</span>
-                    <span class="count-dot" data-filter-count hidden></span>
-                    <svg class="icon disclosure-chevron" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
-                  </button>
-                  <div id="filters-inline" class="filters-inline not-mobile" hidden>
-                    <form id="filters-form" class="filters-form"></form>
-                    <button id="filters-clear-inline" class="text-btn" type="button">Clear all</button>
-                  </div>
-                </div>
-              </details>
-              <div id="state"></div>
-              <ul id="list" class="rows">
-                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-                <li class="place skeleton" aria-hidden="true"><i></i><i></i><i></i></li>
-              </ul>
-              <div id="more" class="more" hidden>
-                <p id="more-text"></p>
-                <button id="more-button" class="btn" type="button">Show more</button>
-              </div>
-              <p class="more"><button id="share-results" class="text-btn" type="button" hidden>Copy a link to this list</button></p>
-              <noscript><p class="noscript">This page needs JavaScript to show the list and map. Please turn it on, or try another browser. In an emergency, call 911.</p></noscript>
+              <a class="near-me" href="map.html#near-me"><span>Near me</span></a>
             </div>
-            <article id="detail" class="detail" aria-labelledby="detail-name" hidden></article>
-          </main>
-          <footer class="footer">
-            <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
-            <p>This site is for information only and is not medical advice. In an emergency, call 911. Always call ahead to confirm hours and eligibility.</p>
-            <p>Health center data: U.S. Health Resources and Services Administration. City and ZIP code data: U.S. Census Bureau. Neither agency runs or endorses this site.</p>
-            <ul class="footer-links">
-              <li><a href="first-visit.html">First visit</a></li>
-              <li><a href="states.html">States</a></li>
-              <li><a href="about.html">About</a></li>
-              <li><a data-link="suggest" href="about.html#corrections">Suggest a place</a></li>
-            </ul>
-          </footer>
+          </form>
+        </div>
+        <div id="pin-slot" class="pin-slot"></div>
+        <div id="window" class="window"><img src="images/road-small.webp" srcset="images/road-small.webp 900w, images/road.webp 1500w" sizes="max(100vw, 88vh)" width="1500" height="2668" alt="" fetchpriority="high"></div>
+        <div id="promise" class="promise">
+          <p id="promise-text" class="huge">Health centers must see you, even if you cannot pay.</p>
+          <p><a href="first-visit.html#cost">How the cost works</a></p>
         </div>
       </div>
-    </div>
-
-    <section class="map-wrap" id="map-wrap" aria-label="Map of places">
-      <div id="map" class="map"></div>
-      <button id="panel-toggle" class="map-btn panel-toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide the list">
-        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-      </button>
-      <button id="search-here" class="map-btn search-here" type="button" hidden>Search this area</button>
     </section>
-    <div id="toast" class="toast" role="status"></div>
-  </div>
 
-  <dialog id="filters-dialog" class="filters-dialog" aria-labelledby="filters-title">
-    <div class="dialog-head">
-      <h2 id="filters-title">Filters</h2>
-      <button id="filters-close" class="icon-btn" type="button" aria-label="Close filters">
-        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="dialog-body" id="filters-dialog-body"></div>
-    <div class="dialog-foot">
-      <button id="filters-clear" class="btn" type="button">Clear all</button>
-      <button id="filters-apply" class="btn btn-primary" type="button">Show results</button>
-    </div>
-  </dialog>
+    <div id="journey" class="journey">
+      <svg class="route" aria-hidden="true"><path class="route-plan"/><path class="route-halo"/><path class="route-glow"/><path class="route-line"/></svg>
+      <div id="route-dot" class="route-dot"></div>
 
-  <dialog id="near-dialog" class="near-dialog" aria-labelledby="near-title" aria-describedby="near-text">
-    <h2 id="near-title">See what is closest to you</h2>
-    <p id="near-text">Your browser will ask to use your location. We use it on this device to sort the list by distance. It is never sent to us or saved.</p>
-    <div class="dialog-actions">
-      <button id="near-cancel" class="btn" type="button">Not now</button>
-      <button id="near-allow" class="btn btn-primary" type="button">Use my location</button>
-    </div>
-  </dialog>
+      <article class="stop" data-reveal>
+        <div class="stop-media" data-way="middle"><img src="images/street.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-text" data-way="edge" data-phone>
+          <h2 class="huge rise"><a href="map.html">Find a clinic</a></h2>
+          <p class="rise">Type a city or ZIP code. The closest places come first, each with a phone number you can tap.</p>
+          <p class="go rise" aria-hidden="true"><span>Open the map</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
+        </div>
+      </article>
 
-  <div id="live" class="sr-only" aria-live="polite"></div>
+      <article class="stop" data-reveal>
+        <div class="stop-media" data-way="middle"><img src="images/phone.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-text" data-way="edge" data-phone>
+          <h2 class="huge rise"><a href="first-visit.html#call">Call first</a></h2>
+          <p class="rise">The government list does not give opening times, so call. We wrote down what to say and what to ask.</p>
+          <p class="go rise" aria-hidden="true"><span>What to say on the phone</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
+        </div>
+      </article>
+
+      <article class="stop" data-reveal>
+        <div class="stop-media" data-way="middle" data-loop><img src="images/stethoscope.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-text" data-way="edge" data-phone>
+          <h2 class="huge rise"><a href="first-visit.html">Go ready</a></h2>
+          <p class="rise">What to bring, how the fee is set from your income, and what happens at the visit.</p>
+          <p class="go rise" aria-hidden="true"><span>Plan your first visit</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
+        </div>
+      </article>
+
+      <section class="wall" data-way="edge">
+        <h2 class="huge">Pick a state</h2>
+        <ul class="wall-list" lang="en" translate="no">
+          <li><a href="map.html?state=AL">Alabama</a></li>
+          <li><a href="map.html?state=AK">Alaska</a></li>
+          <li><a href="map.html?state=AZ">Arizona</a></li>
+          <li><a href="map.html?state=AR">Arkansas</a></li>
+          <li><a href="map.html?state=CA">California</a></li>
+          <li><a href="map.html?state=CO">Colorado</a></li>
+          <li><a href="map.html?state=CT">Connecticut</a></li>
+          <li><a href="map.html?state=DE">Delaware</a></li>
+          <li><a href="map.html?state=DC">District of Columbia</a></li>
+          <li><a href="map.html?state=FL">Florida</a></li>
+          <li><a href="map.html?state=GA">Georgia</a></li>
+          <li><a href="map.html?state=HI">Hawaii</a></li>
+          <li><a href="map.html?state=ID">Idaho</a></li>
+          <li><a href="map.html?state=IL">Illinois</a></li>
+          <li><a href="map.html?state=IN">Indiana</a></li>
+          <li><a href="map.html?state=IA">Iowa</a></li>
+          <li><a href="map.html?state=KS">Kansas</a></li>
+          <li><a href="map.html?state=KY">Kentucky</a></li>
+          <li><a href="map.html?state=LA">Louisiana</a></li>
+          <li><a href="map.html?state=ME">Maine</a></li>
+          <li><a href="map.html?state=MD">Maryland</a></li>
+          <li><a href="map.html?state=MA">Massachusetts</a></li>
+          <li><a href="map.html?state=MI">Michigan</a></li>
+          <li><a href="map.html?state=MN">Minnesota</a></li>
+          <li><a href="map.html?state=MS">Mississippi</a></li>
+          <li><a href="map.html?state=MO">Missouri</a></li>
+          <li><a href="map.html?state=MT">Montana</a></li>
+          <li><a href="map.html?state=NE">Nebraska</a></li>
+          <li><a href="map.html?state=NV">Nevada</a></li>
+          <li><a href="map.html?state=NH">New Hampshire</a></li>
+          <li><a href="map.html?state=NJ">New Jersey</a></li>
+          <li><a href="map.html?state=NM">New Mexico</a></li>
+          <li><a href="map.html?state=NY">New York</a></li>
+          <li><a href="map.html?state=NC">North Carolina</a></li>
+          <li><a href="map.html?state=ND">North Dakota</a></li>
+          <li><a href="map.html?state=OH">Ohio</a></li>
+          <li><a href="map.html?state=OK">Oklahoma</a></li>
+          <li><a href="map.html?state=OR">Oregon</a></li>
+          <li><a href="map.html?state=PA">Pennsylvania</a></li>
+          <li><a href="map.html?state=RI">Rhode Island</a></li>
+          <li><a href="map.html?state=SC">South Carolina</a></li>
+          <li><a href="map.html?state=SD">South Dakota</a></li>
+          <li><a href="map.html?state=TN">Tennessee</a></li>
+          <li><a href="map.html?state=TX">Texas</a></li>
+          <li><a href="map.html?state=UT">Utah</a></li>
+          <li><a href="map.html?state=VT">Vermont</a></li>
+          <li><a href="map.html?state=VA">Virginia</a></li>
+          <li><a href="map.html?state=WA">Washington</a></li>
+          <li><a href="map.html?state=WV">West Virginia</a></li>
+          <li><a href="map.html?state=WI">Wisconsin</a></li>
+          <li><a href="map.html?state=WY">Wyoming</a></li>
+        </ul>
+        <p><a href="states.html">All states and territories, with counts</a></p>
+      </section>
+
+      <section id="tongues" class="tongues" aria-labelledby="tongues-title">
+        <h2 id="tongues-title">Read it in your language</h2>
+        <div class="tongue-row"><ul translate="no">
+          <li><button type="button" lang="en" data-lang="en">English</button></li>
+          <li><button type="button" lang="es" data-lang="es">Español</button></li>
+          <li><button type="button" lang="zh-Hans" data-lang="zh">简体中文</button></li>
+          <li><button type="button" lang="vi" data-lang="vi">Tiếng Việt</button></li>
+          <li><button type="button" lang="pl" data-lang="pl">Polski</button></li>
+          <li><button type="button" lang="tl" data-lang="tl">Tagalog</button></li>
+          <li><button type="button" lang="ja" data-lang="ja">日本語</button></li>
+          <li><button type="button" lang="ar" data-lang="ar">العربية</button></li>
+          <li><button type="button" lang="ru" data-lang="ru">Русский</button></li>
+          <li><button type="button" lang="hi" data-lang="hi">हिन्दी</button></li>
+          <li><button type="button" lang="ur" data-lang="ur">اردو</button></li>
+        </ul></div>
+        <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
+      </section>
+
+      <section class="maker-note" data-reveal>
+        <img data-way="middle" data-down src="images/maker.webp" width="440" height="560" alt="The student who made this site, smiling in sunglasses and a gray suit." loading="lazy" decoding="async">
+        <div>
+          <h2 id="maker-name" class="rise">Hi, this is my project.</h2>
+          <p class="rise">I’m a high school student. It began as a map of Naperville, Illinois, and grew to cover the whole country. No one pays to be listed.</p>
+          <p class="rise"><a href="about.html">How it works, and what is missing</a></p>
+        </div>
+      </section>
+
+      <section class="arrive" data-reveal>
+        <svg class="arrive-pin" data-way="middle" data-end viewBox="4 .5 24 30.5" aria-hidden="true"><path d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="plus" d="M16 7v11M10.5 12.5h11"/></svg>
+        <h2 class="huge">Where do you need care?</h2>
+        <a class="btn btn-primary" href="map.html">Open the map</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
+    <p>This site is for information only and is not medical advice. Always call ahead.</p>
+    <ul class="footer-links">
+      <li><a href="map.html">Map</a></li>
+      <li><a href="first-visit.html">First visit</a></li>
+      <li><a href="states.html">States</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a data-link="suggest" href="about.html#corrections">Suggest a place</a></li>
+    </ul>
+  </footer>
 </body>
 </html>
