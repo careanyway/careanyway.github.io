@@ -662,6 +662,8 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 .story-top h1 { font-size: clamp(2.25rem, 5.4vw, 4.5rem); font-weight: 850; letter-spacing: -.035em; line-height: .98; }
 .story-top p { max-width: 34em; margin-top: 18px; color: var(--ink); font-size: 1.1875rem; line-height: 1.5; }
 .story-top p + p { margin-top: 12px; }
+.story-top h2 { margin-top: 30px; font-size: 1.5rem; }
+.story-top h2 + p { margin-top: 8px; }
 .story-top img { display: block; width: 170px; height: auto; border: 2px solid var(--cover-line); border-radius: 3px; }
 .story-facts { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--rule); }
 .story-facts li { padding: 16px; line-height: 1.3; }
