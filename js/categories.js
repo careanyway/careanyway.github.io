@@ -19,7 +19,7 @@ export const CATEGORIES = [
     colorDark: '#8ECDFF',
     shape: 'drop',
     icon: '<path d="M12 5v14M5 12h14"/>',
-    description: 'Clinics on the U.S. government list. They set fees by income and family size.',
+    description: 'Clinics on the U.S. government’s list. What you pay depends on your income and family size.',
   },
   {
     key: 'free_or_low_cost_clinic',
@@ -29,7 +29,7 @@ export const CATEGORIES = [
     colorDark: '#FFFFFF',
     shape: 'hex',
     icon: '<path d="M12 20S4 15 4 9.5a4.2 4.2 0 0 1 8-1.9 4.2 4.2 0 0 1 8 1.9C20 15 12 20 12 20z"/>',
-    description: 'Medical, dental, or mental health care at no cost or a reduced cost.',
+    description: 'Medical, dental, or mental health care for free, or for less.',
   },
   {
     key: 'donation_dropoff',

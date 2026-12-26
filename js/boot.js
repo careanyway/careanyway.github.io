@@ -14,7 +14,7 @@
   window.setTheme();
   if (dark.addEventListener) dark.addEventListener('change', window.setTheme);
 
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
+  if (saved('motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
 
   var wanted = saved('lang');
   if (LANGUAGES.indexOf(wanted) < 0) {

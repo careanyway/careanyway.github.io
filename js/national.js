@@ -44,10 +44,11 @@ export async function loadState(code) {
   const { date, state, fields, orgs, sites } = await load(`sites/${code}.json`);
   const listDate = parseDate(date);
   const isStale = (Date.now() - listDate) / DAY > staleDays + 1;
-  const places = sites.map((row) => {
+  const places = sites.map((row, index) => {
     const site = Object.fromEntries(fields.map((key, i) => [key, row[i]]));
     return {
       ...site,
+      index,
       state,
       org: orgs[site.org],
       category: 'health_center',
@@ -65,6 +66,20 @@ export async function loadState(code) {
   });
   built.set(code, places);
   return places;
+}
+
+/** Every place in the country as { code, index, lat, lng }. The index is its spot in that state's list. */
+export async function loadPoints() {
+  const points = [];
+  for (const [code, steps] of Object.entries(await load('points.json'))) {
+    let [lat, lng] = [0, 0];
+    for (let i = 0; i < steps.length; i += 2) {
+      lat += steps[i];
+      lng += steps[i + 1];
+      points.push({ code, index: i / 2, lat: lat / 1e4, lng: lng / 1e4 });
+    }
+  }
+  return points;
 }
 
 /** States with places in the one-degree map squares around a point. */

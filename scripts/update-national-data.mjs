@@ -2,6 +2,7 @@
 //
 //   node scripts/update-national-data.mjs            newest health center list (do this about once a month)
 //   node scripts/update-national-data.mjs --places   also rebuild the city and ZIP code search (about once a year)
+//   node scripts/update-national-data.mjs --points   only remake points.json, the small file that puts every place on the map
 //   add --from=FOLDER to read files you already downloaded instead of downloading them
 //
 // Health centers: Health Resources and Services Administration (HRSA), data.hrsa.gov
@@ -239,6 +240,32 @@ async function buildPlaces() {
   console.log(`Search: ${found.size} cities and towns, ${zips.length} ZIP codes.`);
 }
 
+/** One small file with a point for every place, so the map can show the whole country at once.
+ *  Each state is a list of whole numbers: latitude and longitude times 10,000, each written as the change
+ *  from the point before it. The order is the same as in sites/XX.json. */
+async function buildPoints() {
+  const { states } = JSON.parse(await readFile(join(OUT, 'index.json'), 'utf8'));
+  const lines = [];
+  for (const [code] of states) {
+    const { sites } = JSON.parse(await readFile(join(OUT, 'sites', `${code}.json`), 'utf8'));
+    let [lat, lng] = [0, 0];
+    const steps = sites.flatMap((row) => {
+      const [y, x] = [Math.round(row[5] * 1e4), Math.round(row[6] * 1e4)];
+      const step = [y - lat, x - lng];
+      [lat, lng] = [y, x];
+      return step;
+    });
+    lines.push(`"${code}":${JSON.stringify(steps)}`);
+  }
+  await writeFile(join(OUT, 'points.json'), `{\n${lines.join(',\n')}\n}\n`);
+  console.log(`Points: ${states.length} states and territories in points.json.`);
+}
+
 await mkdir(OUT, { recursive: true });
+if (args.includes('--points')) { // only remakes points.json from the files already here
+  await buildPoints();
+  process.exit();
+}
 await buildSites();
+await buildPoints();
 if (args.includes('--places')) await buildPlaces();

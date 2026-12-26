@@ -24,7 +24,8 @@ for (const page of ['index.html', 'map.html', 'first-visit.html', 'states.html',
   let html = (await readFile(join(root, page), 'utf8')).replace(/<!--[\s\S]*?-->|<head>[\s\S]*?<\/head>/g, '');
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>|<ul[^>]*translate="no"[\s\S]*?<\/ul>/g, '');
   // The About page is in English for now, apart from its header, footer, and note.
-  if (page === 'about.html') html = html.replace(/<h1>[\s\S]*<\/main>/, '');
+  if (page === 'about.html') html = html.replace(/<div lang="en">[\s\S]*<\/main>/, '');
+  html = html.replace(/<div class="says"[\s\S]*?<\/div>/, ''); // the headline, already in every language
   for (const [, text] of html.matchAll(/>([^<>]+)</g)) if (!NOT_WORDS.test(clean(text))) keys.set(clean(text), false);
   for (const [, text] of html.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]+)"/g)) if (!NOT_WORDS.test(text)) keys.set(clean(text), false);
 }

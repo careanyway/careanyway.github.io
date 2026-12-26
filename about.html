@@ -55,92 +55,107 @@
     </div>
   </header>
 
-  <main id="about" class="about" tabindex="-1">
+  <main id="about" class="story" tabindex="-1">
     <p class="translation-note" hidden>This page is in English only for now.</p>
     <div lang="en">
-    <h1>About this map</h1>
-    <p class="lead">Find free and low-cost health care anywhere in the United States.</p>
+    <section class="story-top">
+      <div>
+        <h1>Care you can afford is out there. This map helps you find it.</h1>
+        <p>Every state has health centers that charge by income and have to see you even if you can’t pay. A lot of people never hear about them. I wanted one free map that shows them all, is clear about what it knows, and honest about what it doesn’t.</p>
+        <p>I’m <span data-config="authorName">a high school student</span>. This started as a map of one town, Naperville, Illinois, and kept growing. I built it with help from AI tools.</p>
+      </div>
+      <img src="images/maker.webp" width="440" height="560" alt="The student who made this site, smiling in sunglasses and a gray suit.">
+    </section>
+
+    <ul class="story-facts">
+      <li><strong data-total>17,876</strong> places on the map</li>
+      <li><strong>50</strong> states, plus D.C. and the territories</li>
+      <li><strong>11</strong> languages</li>
+      <li><strong>$0</strong> to use, and nobody pays to be listed</li>
+    </ul>
 
     <section>
-      <h2>Why this exists</h2>
-      <p>Free and low-cost health care can be hard to find. This map puts community health centers from every state in one place, with a phone number you can tap.</p>
-      <p>The project started in Naperville, Illinois, so the map opens there.</p>
+      <h2>Where the places come from</h2>
+      <div class="pair">
+        <div>
+          <h3>The government’s list</h3>
+          <p>Right now, every place on the map comes from here. It’s kept by the <a href="https://data.hrsa.gov/data/download">Health Resources and Services Administration</a>, the federal agency that funds health centers. I copy the list and show its date. I haven’t called these places myself, so call before you go.</p>
+        </div>
+        <div>
+          <h3>Places I’ve checked</h3>
+          <p>None yet. This is the part I’m working on next, starting close to home. A place only gets a “Verified” date after I do all of this:</p>
+          <ol class="steps">
+            <li>Find its own website or another official page.</li>
+            <li>Call or email to confirm the hours, the cost, and who can go.</li>
+            <li>Write down the date and what they told me.</li>
+            <li>Check again every 90 days, or mark it as maybe out of date.</li>
+          </ol>
+        </div>
+      </div>
     </section>
 
     <section>
-      <h2>Who made it</h2>
-      <p>This site was made by <span data-config="authorName">a high school student</span> as a free community project. It is not run by a clinic, a hospital, or the government, and no one pays to be listed.</p>
-    </section>
-
-    <section>
-      <h2>Where the listings come from</h2>
-      <p>There are two kinds of listings, and each one says which kind it is.</p>
-      <p><strong>From the official list.</strong> These are health centers on a list kept by the U.S. Health Resources and Services Administration (HRSA). We copy the list and show its date. We do not check each place ourselves, so always call first.</p>
-      <p><strong>Checked by us.</strong> These show a “Verified” date. We are just getting started, so for now every place comes from the official list. This is how we check a place:</p>
-      <ol class="steps">
-        <li><strong>Find an official source.</strong> We start with the place’s own website or another official page.</li>
-        <li><strong>Confirm the details.</strong> We call or email the place to check its hours, cost, and who can go.</li>
-        <li><strong>Write it down.</strong> We record the date, how we checked, and what was confirmed.</li>
-        <li><strong>Check again every 90 days.</strong> If a listing gets older than that, it shows a note: “May be out of date. Please call first.”</li>
-      </ol>
-    </section>
-
-    <section>
-      <h2>What is missing</h2>
-      <ul class="plain-list">
-        <li>The official list covers one kind of clinic, called a health center. Many other free clinics are not on it.</li>
-        <li>It gives the number of hours a place is open each week, but not the days or times.</li>
-        <li>It does not say which services each location offers.</li>
-        <li>We left out places that keep their address private, such as shelters, and places with no location on the list.</li>
-        <li>Miles are measured in a straight line, so the drive is usually longer.</li>
-        <li>In a list of the closest places, clinics inside schools come last, because they may see students only.</li>
+      <h2>What this map can’t tell you</h2>
+      <ul class="gaps">
+        <li><strong>Every free clinic.</strong> The list covers one kind, called a health center. Plenty of good free clinics aren’t on it.</li>
+        <li><strong>Opening times.</strong> It says how many hours a week a place is open, but not which days.</li>
+        <li><strong>What each place treats.</strong> Ask when you call. Not every location does dental or eye care.</li>
+        <li><strong>If a clinic in a school is open to you.</strong> Some see students only, so those come last in the list.</li>
+        <li><strong>The miles you’ll really drive.</strong> The list measures in a straight line. Press Directions for the real distance.</li>
+        <li><strong>Private addresses.</strong> I left out places like shelters that keep their address private.</li>
       </ul>
-      <p>The government has its own search too: <a href="https://findahealthcenter.hrsa.gov/">Find a Health Center</a>.</p>
+      <p class="after-gaps">Want a second look? The government has its own search, <a href="https://findahealthcenter.hrsa.gov/">Find a Health Center</a>.</p>
+    </section>
+
+    <section id="corrections" class="story-ask">
+      <div>
+        <h2>See something wrong?</h2>
+        <p>If you work at one of these places, or you went and something was different, please tell me. Send the name of the place and what should change. I’ll fix it, or take it down if you ask.</p>
+        <p id="contact">Contact details will be posted here before the site opens to the public.</p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Your privacy</h2>
+      <p class="promise-line">No cookies. No ads. No accounts. No tracking.</p>
+      <dl class="privacy">
+        <div><dt>You search for a city or ZIP code</dt><dd>The search runs on your device. The one you pick goes in the page’s link so you can share it, which means the company that hosts this site could see it.</dd></div>
+        <div><dt>You press “Near me”</dt><dd>Your location stays on your device. It isn’t saved or put in the link. The page does download the lists and map pictures for your area.</dd></div>
+        <div><dt>You ask for directions</dt><dd>This is the one time your starting point leaves your device. A street address goes to the <a href="https://geocoding.geo.census.gov/">U.S. Census Bureau</a>, which finds it on the map. Then that point goes to <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a>, a German OpenStreetMap group, which finds the route and keeps server logs. Nothing goes out until you press the button, and I never see it.</dd></div>
+        <div><dt>You change the language, the colors, or the motion</dt><dd>Your choice is saved on your device only.</dd></div>
+        <div><dt>The page loads</dt><dd>Map pictures come from OpenStreetMap, and the map code and lettering come from jsDelivr. Like any website, they can see your internet address and which files you load.</dd></div>
+        <div><dt>You open Google Maps</dt><dd>The link has the clinic’s address, and your starting address if you typed one. Google’s own privacy rules apply from there.</dd></div>
+      </dl>
     </section>
 
     <section>
-      <h2>Languages</h2>
-      <p>The start page, the map, the first visit guide, and the list of states come in English, Spanish, Simplified Chinese, Vietnamese, Polish, Tagalog, Japanese, Arabic, Russian, Hindi, and Urdu. The translations were made with an AI tool, and fluent speakers have not checked them yet. Names and addresses stay in English so they match signs and maps.</p>
+      <h2>The small print</h2>
+      <div class="pair">
+        <div>
+          <h3>This isn’t medical advice</h3>
+          <p>This site is for information only. In an emergency, call 911. Always call ahead to confirm hours and who can go. It isn’t run by a clinic, a hospital, or the government.</p>
+          <h3>About the translations</h3>
+          <p>An AI tool made them, and fluent speakers haven’t checked them yet. If you speak one of the languages and spot a mistake, I’d love to hear from you. Names and addresses stay in English so they match the signs.</p>
+        </div>
+        <div>
+          <h3>Thank you to</h3>
+          <ul class="plain-list">
+            <li>HRSA for the list of health centers, and the U.S. Census Bureau for cities, ZIP codes, and addresses. Neither one runs or endorses this site.</li>
+            <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors for the map, <a href="https://leafletjs.com">Leaflet</a> for the code that shows it, and <a href="https://project-osrm.org/">OSRM</a> and FOSSGIS for directions.</li>
+            <li><a href="https://github.com/impallari/Libre-Franklin">Libre Franklin</a>, the free typeface you’re reading.</li>
+            <li>Photographers on <a href="https://www.pexels.com/license/">Pexels</a>: @ofabricio25 (<a href="https://www.pexels.com/photo/39300553/">road</a>), @tomfisk (<a href="https://www.pexels.com/photo/40146246/">neighborhood</a>), @cottonbro (<a href="https://www.pexels.com/photo/8717390/">phone</a>), and @etatics-inc (<a href="https://www.pexels.com/photo/12512669/">stethoscope</a>). I cropped them and tinted the first three blue. None of them shows a listed clinic.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <section id="corrections">
-      <h2>Corrections and removal</h2>
-      <p>Do you run or work at a place on this map? Tell us if something is wrong, or if you would like the listing changed or taken down. Visitors can report mistakes and suggest places too.</p>
-      <p>Please include the name of the place and what should change.</p>
-      <p id="contact">Our contact details will be posted here before the site opens to the public.</p>
-    </section>
-
-    <section>
-      <h2>Privacy</h2>
-      <ul class="plain-list">
-        <li>No cookies, no ads, and no tracking.</li>
-        <li>No accounts, and we do not ask for personal details.</li>
-        <li>If you pick a language or switch between Day and Night, that choice is saved on your device only.</li>
-        <li>If you use “Near me,” your location stays on your device. We never receive it, save it, or put it in a shared link. The page does download the lists for the states around you.</li>
-        <li>City and ZIP code searches run on your device. The one you choose is added to the page’s web address so you can share it. That means the company that hosts this site could see it, as it can see any page address.</li>
-      </ul>
-      <p>Some parts of the site come from other services: map images from OpenStreetMap, and the map code and lettering from jsDelivr. As with any website, those services can see your internet address and which files you load. When the map moves to your area, it loads map images for that area. The Directions button opens Google Maps, which has its own privacy rules.</p>
-    </section>
-
-    <section>
-      <h2>Disclaimer</h2>
-      <p>This site is for information only and is not medical advice. In an emergency, call 911. Always call ahead to confirm hours and eligibility.</p>
-    </section>
-
-    <section>
-      <h2>Credits</h2>
-      <p>Health center data: <a href="https://data.hrsa.gov/data/download">HRSA</a>. City and ZIP code data: U.S. Census Bureau. Neither agency runs or endorses this site.</p>
-      <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The map runs on <a href="https://leafletjs.com">Leaflet</a> with the <a href="https://github.com/Leaflet/Leaflet.markercluster">Leaflet.markercluster</a> plugin. The lettering is <a href="https://github.com/impallari/Libre-Franklin">Libre Franklin</a>, a free typeface. The logo and map pins were drawn for this site.</p>
-      <p>Photos on the start page are free to use from <a href="https://www.pexels.com/license/">Pexels</a>: a <a href="https://www.pexels.com/photo/39300553/">road at night</a> by @ofabricio25, a <a href="https://www.pexels.com/photo/40146246/">neighborhood from above</a> by @tomfisk, a <a href="https://www.pexels.com/photo/8717390/">hand with a phone</a> by @cottonbro, and a <a href="https://www.pexels.com/photo/12512669/">stethoscope</a> by @etatics-inc. We cropped them and tinted the first three blue. None of them shows a listed clinic.</p>
-    </section>
-
-    <p><a class="btn btn-primary" href="map.html">Go to the map</a></p>
+    <p class="story-end"><a class="btn btn-primary" href="map.html">Open the map</a></p>
     </div>
   </main>
 
   <footer class="footer about-footer">
-    <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
-    <p>This site is for information only and is not medical advice. Always call ahead.</p>
+    <p class="maker">Made by a high school student. We’re not a clinic, and we’re not the government.</p>
+    <p>This site gives you information, not medical advice. Always call before you go.</p>
     <ul class="footer-links">
       <li><a href="map.html">Map</a></li>
       <li><a href="first-visit.html">First visit</a></li>

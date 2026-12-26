@@ -8,7 +8,7 @@ export const CONFIG = {
   contactEmail: '',          // Used by "Report a mistake"
   suggestFormUrl: '',        // Used by "Suggest a place" (a Google Form link works)
   startPlace: 'Naperville, IL',  // The area shown first. mapCenter must be the same place.
-  mapCenter: [41.7508, -88.1535],
+  mapCenter: [41.75, -88.16], // as in data/us/cities, so a search for the same city gives the same list
   mapZoom: 11,
   staleAfterDays: 90,
 };
@@ -34,6 +34,12 @@ function fillFromConfig() {
   }
   for (const el of document.querySelectorAll('[data-link="suggest"]')) el.href = links.suggest();
   document.getElementById('print')?.addEventListener('click', () => window.print());
+  const totals = document.querySelectorAll('[data-total]'); // the count in the page is a stand-in until the data arrives
+  if (totals.length) {
+    fetch('data/us/index.json').then((r) => r.json()).then(({ total }) => {
+      for (const el of totals) el.textContent = total.toLocaleString('en-US');
+    }).catch(() => {});
+  }
 
   // About page: how to get in touch, once there is a way to.
   const contact = document.getElementById('contact');

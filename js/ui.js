@@ -15,6 +15,8 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   target: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  up: '<path d="M12 21V4M5 11l7-7 7 7"/>',
+  copy: '<path d="M9 9h11v11H9z"/><path d="M15 5V4H4v11h1"/>',
   place: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 };
 
@@ -78,7 +80,7 @@ export function renderState(el, { title, text, action } = {}) {
 }
 
 function verifiedText(p) {
-  if (!p.verifiedOn) return t('No verified date on file');
+  if (!p.verifiedOn) return t('We don’t have a verified date');
   const date = formatDate(p.verifiedOn);
   return {
     phone: t('Last verified {date} by phone', { date }),
@@ -89,13 +91,13 @@ function verifiedText(p) {
 
 function badge(place, okText) {
   return place.isStale
-    ? h('span', { class: 'badge badge-stale' }, icon('clock'), t('May be out of date. Please call first.'))
+    ? h('span', { class: 'badge badge-stale' }, icon('clock'), t('This may be out of date, so call first.'))
     : h('span', { class: 'badge badge-ok' }, icon('check'), okText || t('Verified {date}', { date: formatDate(place.verifiedOn) }));
 }
 
 /** What someone should know before going, from the "setting" and "seasonal" columns of the official list. */
 const siteNotes = (p) => [
-  p.setting === 'school' && t('At a school. May see students only.'),
+  p.setting === 'school' && t('In a school. May only see students.'),
   p.setting === 'mobile' && t('Mobile clinic. Call to ask where it will be.'),
   p.seasonal && t('Open only part of the year.'),
 ].filter(Boolean);
@@ -111,6 +113,10 @@ function phoneHref(phone) {
   return `tel:+${digits.length === 10 ? '1' : ''}${digits}${extension ? `,${extension.replace(/\D/g, '')}` : ''}`;
 }
 
+/** "2124 Ogden Ave, Suite 201, Aurora, IL 60504" */
+export const fullAddress = (p) =>
+  [p.address, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+
 export const formatMiles = (miles) =>
   (miles < 0.1 ? t('Less than 0.1 mi') : t('{n} mi', { n: miles < 10 ? number(miles, 1) : number(Math.round(miles)) }));
 
@@ -118,7 +124,7 @@ export const formatMiles = (miles) =>
 const english = lang === 'en' ? null : 'en';
 
 /** The list. Each row is a real link, so it works with the keyboard and can be shared. */
-export function renderList(el, places, { selectedId, distances, numbered, showKind, hrefFor, onSelect }) {
+export function renderList(el, places, { selectedId, distances, numbered, showKind, hrefFor, onSelect, onDirections }) {
   el.replaceChildren(...places.map((p, i) => {
     const miles = distances?.get(p.id);
     const summary = !p.official && (p.cost_info || p.who_qualifies);
@@ -136,19 +142,23 @@ export function renderList(el, places, { selectedId, distances, numbered, showKi
           onSelect(p.id);
         },
       }, p.name)),
-      p.address && h('p', { class: 'place-address', lang: english }, p.address),
-      h('div', { class: 'place-where' },
-        h('p', { lang: english }, p.city),
-        miles != null && h('span', { class: 'leader', 'aria-hidden': 'true' }),
-        miles != null && h('p', { class: 'place-miles' }, formatMiles(miles))),
+      miles != null && h('p', { class: 'place-miles' }, formatMiles(miles)),
+      h('p', { class: 'place-address', lang: english }, fullAddress(p)),
       summary && h('p', { class: 'place-summary' }, summary),
       notes.length > 0 && h('p', { class: 'place-note' }, notes.join(' ')),
       showKind && h('div', { class: 'place-kind' }, categoryPill(categoryFor(p.category)),
         p.official ? h('span', { class: 'from-list' }, t('Official list')) : badge(p)),
-      call && h('a', { class: 'btn btn-call place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
-        t('Call {phone}', { phone: unbroken(p.phone) })));
+      h('div', { class: 'place-acts' },
+        call && h('a', { class: 'btn btn-call place-call', href: call, 'aria-label': `${t('Call {phone}', { phone: p.phone })}, ${p.name}` },
+          t('Call {phone}', { phone: unbroken(p.phone) })),
+        p.onMap && h('button', { type: 'button', class: 'btn place-go', 'aria-label': `${t('Directions')}, ${p.name}`, onclick: () => onDirections(p.id) }, t('Directions'))));
   }));
 }
+
+/** The little list on the map for places that share one address. */
+export const stackList = (places, onPick) => h('div', {},
+  h('p', { class: 'stack-title' }, tn('{n} places at this address', places.length)),
+  h('ul', {}, places.map((p) => h('li', {}, h('button', { type: 'button', class: 'text-btn', lang: english, onclick: () => onPick(p.id) }, p.name)))));
 
 export function markSelected(el, id) {
   for (const card of el.querySelectorAll('.place')) {
@@ -162,13 +172,13 @@ export function markSelected(el, id) {
 
 const APPOINTMENT = {
   yes: t('You need an appointment.'),
-  no: t('You do not need an appointment.'),
-  varies: t('You may need an appointment. Call to ask.'),
+  no: t('You don’t need an appointment.'),
+  varies: t('You may need an appointment, so call to ask.'),
 };
 const WALK_INS = {
-  yes: t('Walk-ins are accepted.'),
-  no: t('Walk-ins are not accepted.'),
-  varies: t('Walk-ins are sometimes accepted. Call to ask.'),
+  yes: t('You can walk in.'),
+  no: t('You can’t just walk in.'),
+  varies: t('You can sometimes walk in. Call to ask.'),
 };
 
 const section = (title, ...content) => {
@@ -182,7 +192,7 @@ function actionLink(label, href, call) {
   if (!href) return null;
   const outside = /^https?:/.test(href);
   return h('a', {
-    class: call ? 'btn btn-call action' : 'action',
+    class: call ? 'btn btn-call action' : 'btn',
     href,
     target: outside ? '_blank' : null,
     rel: outside ? 'noopener' : null,
@@ -198,10 +208,10 @@ function officialSections(p) {
   const hours = p.hours_per_week ? `${tn('Open about {n} hours a week.', p.hours_per_week)} ` : '';
   return [
     section(t('Before you go'), bullets(notes)),
-    section(t('Hours'), paragraph(hours + t('The official list does not say which days or times. Call before you go.'))),
-    section(t('Cost'), h('p', {}, t('Health centers set fees by income and family size, and must serve everyone, even people who cannot pay.'), ' ',
+    section(t('Hours'), paragraph(hours + t('The list doesn’t say which days or times, so call before you go.'))),
+    section(t('Cost'), h('p', {}, t('What you pay depends on your income and family size. They have to see everyone, even people who can’t pay.'), ' ',
       outsideLink(HRSA_ABOUT, t('How health centers work')))),
-    section(t('Services'), paragraph(t('Health centers treat medical, dental, mental health, and other needs. Not every location offers everything, so ask what this one does.'))),
+    section(t('Services'), paragraph(t('Health centers do medical, dental, mental health, and other care. Not every location does everything, so ask what this one does.'))),
     section(t('What to ask when you call'), bullets([
       t('Are you taking new patients? How soon can I be seen?'),
       t('What will it cost with my income? Is there a sliding fee?'),
@@ -212,11 +222,9 @@ function officialSections(p) {
   ];
 }
 
-export function renderDetail(el, place, { miles, from, reportHref, onClose, onShare }) {
+export function renderDetail(el, place, { miles, from, reportHref, trip, onClose, onShare, onDirections, onCopy }) {
   if (!place) return el.replaceChildren();
-  const cityLine = [place.city, [place.state, place.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const address = [place.address, cityLine].filter(Boolean).join(', ');
-  const directions = address && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+  const address = fullAddress(place);
 
   return el.replaceChildren(
     h('div', { class: 'detail-bar' },
@@ -227,15 +235,17 @@ export function renderDetail(el, place, { miles, from, reportHref, onClose, onSh
       h('header', { class: 'detail-head' },
         !place.official && categoryPill(categoryFor(place.category)),
         h('h2', { id: 'detail-name', tabindex: '-1', lang: english }, place.name),
-        address && h('p', { class: 'detail-address', lang: english }, address),
-        miles != null && h('p', { class: 'detail-address' }, from(formatMiles(miles))),
+        address && h('p', { class: 'detail-address' }, h('span', { lang: english }, address), ' ',
+          h('button', { type: 'button', class: 'text-btn', onclick: () => onCopy(address) }, t('Copy address'))),
+        miles != null && h('p', { class: 'detail-miles' }, from(formatMiles(miles))),
         !place.official && h('div', { class: 'detail-verified' }, badge(place, verifiedText(place)), place.isStale && h('span', {}, verifiedText(place)))),
       h('div', { class: 'actions' },
         actionLink(t('Call {phone}', { phone: unbroken(place.phone) }), phoneHref(place.phone), true),
-        actionLink(t('Directions'), directions),
+        place.onMap && h('button', { type: 'button', class: 'btn action-go', 'aria-expanded': String(Boolean(trip)), onclick: onDirections }, t('Directions')),
         actionLink(t('Website'), place.website)),
+      trip,
       place.official && h('p', { class: 'detail-source' }, h('span', {},
-        t('From the U.S. government list dated {date}. We have not checked this place ourselves, so call first.', { date: formatDate(place.listDate) }),
+        t('From the U.S. government’s list of {date}. We haven’t checked this place ourselves, so call first.', { date: formatDate(place.listDate) }),
         place.isStale && ` ${t('This copy of the list is getting old.')}`)),
       ...(place.official ? officialSections(place) : [
         section(t('Hours'), paragraph(place.hours)),

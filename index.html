@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Open Clinic Map | Find care you can afford</title>
-  <meta name="description" content="Find low-cost health centers in every U.S. state, on one free map. They must see you even if you cannot pay.">
+  <meta name="description" content="Find low-cost health centers in every U.S. state, on one free map. They have to see you even if you can’t pay.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#111111">
   <script src="js/boot.js"></script>
@@ -15,6 +15,7 @@
   <link rel="preload" as="image" type="image/webp" href="images/road-small.webp" imagesrcset="images/road-small.webp 900w, images/road.webp 1500w" imagesizes="max(100vw, 88vh)" fetchpriority="high">
   <script type="module" src="js/app.js"></script>
   <link rel="modulepreload" href="js/start.js">
+  <link rel="modulepreload" href="js/dots.js">
 
   <!-- Privacy-friendly visit counts (GoatCounter). See map.html and README.md.
   <script>window.goatcounter = { path: () => location.pathname }; // leaves out what people search for</script>
@@ -58,7 +59,7 @@
     </div>
   </header>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="pin-shape" clipPathUnits="objectBoundingBox"><path d="M.5 1S0 .656 0 .393A.5 .393 0 0 1 1 .393C1 .656 .5 1 .5 1z"/></clipPath></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mini-pin" viewBox="4 .5 24 30.5"><path d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="plus" d="M16 7v11M10.5 12.5h11"/></symbol><clipPath id="pin-shape" clipPathUnits="objectBoundingBox"><path d="M.5 1S0 .656 0 .393A.5 .393 0 0 1 1 .393C1 .656 .5 1 .5 1z"/></clipPath></svg>
 
   <main id="start" tabindex="-1">
     <section id="hero" class="hero">
@@ -84,11 +85,25 @@
           </form>
         </div>
         <div id="pin-slot" class="pin-slot"></div>
-        <div id="window" class="window"><img src="images/road-small.webp" srcset="images/road-small.webp 900w, images/road.webp 1500w" sizes="max(100vw, 88vh)" width="1500" height="2668" alt="" fetchpriority="high"></div>
+        <div id="window" class="window"><div id="photo" class="photo"><img src="images/road-small.webp" srcset="images/road-small.webp 900w, images/road.webp 1500w" sizes="max(100vw, 88vh)" width="1500" height="2668" alt="" fetchpriority="high"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div id="ping" class="ping" aria-hidden="true"><i></i><i></i><i></i></div>
         <div id="promise" class="promise">
-          <p id="promise-text" class="huge">Health centers must see you, even if you cannot pay.</p>
+          <p id="promise-text" class="huge">Health centers have to see you, even if you can’t pay.</p>
           <p><a href="first-visit.html#cost">How the cost works</a></p>
         </div>
+      </div>
+    </section>
+
+    <section id="nation" class="nation" aria-labelledby="nation-title">
+      <div id="nation-stage" class="nation-stage">
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <div id="nation-text" class="nation-text">
+          <h2 id="nation-title"><span id="nation-count" class="huge">17,876</span> <span class="nation-sub">health centers. Every light is a real one.</span></h2>
+        </div>
+        <svg class="nation-way" aria-hidden="true"><path/></svg>
+        <div id="nation-you" class="nation-you" aria-hidden="true"><i></i></div>
+        <svg id="nation-pin" class="nation-pin" viewBox="4 .5 24 30.5" aria-hidden="true"><path d="M16 31S4 20.5 4 12.5a12 12 0 0 1 24 0C28 20.5 16 31 16 31z"/><path class="plus" d="M16 7v11M10.5 12.5h11"/></svg>
+        <p id="nation-near" class="nation-near huge">Which one is closest to you?</p>
       </div>
     </section>
 
@@ -97,28 +112,31 @@
       <div id="route-dot" class="route-dot"></div>
 
       <article class="stop" data-reveal>
-        <div class="stop-media" data-way="middle"><img src="images/street.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-media" data-way="middle"><img src="images/street.webp" width="960" height="834" alt="" loading="lazy" decoding="async">
+          <div class="demo demo-find" aria-hidden="true" translate="no"><span class="demo-box"><b>60540</b></span><svg viewBox="4 .5 24 30.5"><use href="#mini-pin"/></svg><svg viewBox="4 .5 24 30.5"><use href="#mini-pin"/></svg><svg viewBox="4 .5 24 30.5"><use href="#mini-pin"/></svg></div></div>
         <div class="stop-text" data-way="edge" data-phone>
           <h2 class="huge rise"><a href="map.html">Find a clinic</a></h2>
-          <p class="rise">Type a city or ZIP code. The closest places come first, each with a phone number you can tap.</p>
+          <p class="rise">Type your city or ZIP code. The closest places come up first, with a number you can tap to call and directions to get there.</p>
           <p class="go rise" aria-hidden="true"><span>Open the map</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
         </div>
       </article>
 
       <article class="stop" data-reveal>
-        <div class="stop-media" data-way="middle"><img src="images/phone.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-media" data-way="middle"><img src="images/phone.webp" width="960" height="834" alt="" loading="lazy" decoding="async">
+          <div class="demo demo-call" aria-hidden="true"><p>“Hi, I would like to be a new patient. Can I ask a few questions?”</p></div></div>
         <div class="stop-text" data-way="edge" data-phone>
           <h2 class="huge rise"><a href="first-visit.html#call">Call first</a></h2>
-          <p class="rise">The government list does not give opening times, so call. We wrote down what to say and what to ask.</p>
+          <p class="rise">The list doesn’t say when places open, so give them a call. Not sure what to say? We wrote it down for you.</p>
           <p class="go rise" aria-hidden="true"><span>What to say on the phone</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
         </div>
       </article>
 
       <article class="stop" data-reveal>
-        <div class="stop-media" data-way="middle" data-loop><img src="images/stethoscope.webp" width="960" height="834" alt="" loading="lazy" decoding="async"></div>
+        <div class="stop-media" data-way="middle" data-loop><img src="images/stethoscope.webp" width="960" height="834" alt="" loading="lazy" decoding="async">
+          <ul class="demo demo-list" aria-hidden="true"><li><svg viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><span>Photo ID</span></li><li><svg viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><span>Proof of income</span></li><li><svg viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><span>Your medicines</span></li></ul></div>
         <div class="stop-text" data-way="edge" data-phone>
           <h2 class="huge rise"><a href="first-visit.html">Go ready</a></h2>
-          <p class="rise">What to bring, how the fee is set from your income, and what happens at the visit.</p>
+          <p class="rise">What to bring, how they work out your price, and what happens when you get there.</p>
           <p class="go rise" aria-hidden="true"><span>Plan your first visit</span> <svg class="icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></p>
         </div>
       </article>
@@ -183,19 +201,34 @@
 
       <section id="tongues" class="tongues" aria-labelledby="tongues-title">
         <h2 id="tongues-title">Read it in your language</h2>
-        <div class="tongue-row"><ul translate="no">
-          <li><button type="button" lang="en" data-lang="en">English</button></li>
-          <li><button type="button" lang="es" data-lang="es">Español</button></li>
-          <li><button type="button" lang="zh-Hans" data-lang="zh">简体中文</button></li>
-          <li><button type="button" lang="vi" data-lang="vi">Tiếng Việt</button></li>
-          <li><button type="button" lang="pl" data-lang="pl">Polski</button></li>
-          <li><button type="button" lang="tl" data-lang="tl">Tagalog</button></li>
-          <li><button type="button" lang="ja" data-lang="ja">日本語</button></li>
-          <li><button type="button" lang="ar" data-lang="ar">العربية</button></li>
-          <li><button type="button" lang="ru" data-lang="ru">Русский</button></li>
-          <li><button type="button" lang="hi" data-lang="hi">हिन्दी</button></li>
-          <li><button type="button" lang="ur" data-lang="ur">اردو</button></li>
-        </ul></div>
+        <div class="tongue-stage">
+          <div class="tongue-wheel"><ul translate="no">
+            <li><button type="button" lang="en" data-lang="en">English</button></li>
+            <li><button type="button" lang="es" data-lang="es">Español</button></li>
+            <li><button type="button" lang="zh-Hans" data-lang="zh">简体中文</button></li>
+            <li><button type="button" lang="vi" data-lang="vi">Tiếng Việt</button></li>
+            <li><button type="button" lang="pl" data-lang="pl">Polski</button></li>
+            <li><button type="button" lang="tl" data-lang="tl">Tagalog</button></li>
+            <li><button type="button" lang="ja" data-lang="ja">日本語</button></li>
+            <li><button type="button" lang="ar" data-lang="ar">العربية</button></li>
+            <li><button type="button" lang="ru" data-lang="ru">Русский</button></li>
+            <li><button type="button" lang="hi" data-lang="hi">हिन्दी</button></li>
+            <li><button type="button" lang="ur" data-lang="ur">اردو</button></li>
+          </ul></div>
+          <div class="says" translate="no" aria-hidden="true">
+            <p lang="en">Find care you can afford</p>
+            <p lang="es">Encuentre atención que pueda pagar</p>
+            <p lang="zh-Hans">找到您负担得起的医疗</p>
+            <p lang="vi">Tìm nơi khám bệnh vừa túi tiền</p>
+            <p lang="pl">Znajdź leczenie, na które Cię stać</p>
+            <p lang="tl">Hanapin ang pagamutang kaya mo</p>
+            <p lang="ja">払える医療を見つけよう</p>
+            <p lang="ar" dir="rtl">اعثر على رعاية تناسب قدرتك</p>
+            <p lang="ru">Найдите лечение по карману</p>
+            <p lang="hi">अपने बजट में इलाज खोजें</p>
+            <p lang="ur" dir="rtl">اپنی استطاعت میں علاج تلاش کریں</p>
+          </div>
+        </div>
         <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
       </section>
 
@@ -203,8 +236,8 @@
         <img data-way="middle" data-down src="images/maker.webp" width="440" height="560" alt="The student who made this site, smiling in sunglasses and a gray suit." loading="lazy" decoding="async">
         <div>
           <h2 id="maker-name" class="rise">Hi, this is my project.</h2>
-          <p class="rise">I’m a high school student. It began as a map of Naperville, Illinois, and grew to cover the whole country. No one pays to be listed.</p>
-          <p class="rise"><a href="about.html">How it works, and what is missing</a></p>
+          <p class="rise">I’m a high school student. This started as a map of one town, Naperville, Illinois, and it grew to cover the whole country. Nobody pays to be on it.</p>
+          <p class="rise"><a href="about.html">How it works, and what’s missing</a></p>
         </div>
       </section>
 
@@ -215,10 +248,11 @@
       </section>
     </div>
   </main>
+  <button id="motion" class="motion-button" type="button" hidden><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
 
   <footer class="footer">
-    <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
-    <p>This site is for information only and is not medical advice. Always call ahead.</p>
+    <p class="maker">Made by a high school student. We’re not a clinic, and we’re not the government.</p>
+    <p>This site gives you information, not medical advice. Always call before you go.</p>
     <ul class="footer-links">
       <li><a href="map.html">Map</a></li>
       <li><a href="first-visit.html">First visit</a></li>

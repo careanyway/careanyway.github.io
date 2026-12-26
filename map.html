@@ -14,7 +14,6 @@
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/libre-franklin@6.0.0/files/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous">
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
   <script type="module" src="js/app.js"></script>
   <link rel="modulepreload" href="js/main.js">
   <link rel="modulepreload" href="js/categories.js">
@@ -24,8 +23,10 @@
   <link rel="modulepreload" href="js/map.js">
   <link rel="modulepreload" href="js/national.js">
   <link rel="modulepreload" href="js/near.js">
+  <link rel="modulepreload" href="js/pins.js">
   <link rel="modulepreload" href="js/settings.js">
   <link rel="modulepreload" href="js/sheet.js">
+  <link rel="modulepreload" href="js/trip.js">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/url.js">
   <link rel="modulepreload" href="js/where.js">
@@ -110,8 +111,8 @@
                 <button id="view-toggle" class="btn view-toggle only-mobile" type="button">Show map</button>
               </div>
               <div id="source-note" hidden>
-                <p class="fee-note"><span>They charge by income, and must see you even if you cannot pay.</span> <a href="first-visit.html#cost">How the cost works</a></p>
-                <p class="source-note"><span id="source-text"></span> <strong>Always call first.</strong></p>
+                <p class="fee-note"><span>You pay by income, and they have to see you even if you can’t pay.</span> <a href="first-visit.html#cost">How the cost works</a></p>
+                <p id="source-text" class="source-note"></p>
               </div>
               <p class="translation-note" hidden>A fluent speaker has not checked this translation yet.</p>
               <details id="narrow" class="narrow" hidden>
@@ -154,9 +155,9 @@
             <article id="detail" class="detail" aria-labelledby="detail-name" hidden></article>
           </main>
           <footer class="footer">
-            <p class="maker">Made by a high school student. Not a clinic, and not part of the government.</p>
-            <p>This site is for information only and is not medical advice. In an emergency, call 911. Always call ahead to confirm hours and eligibility.</p>
-            <p>Health center data: U.S. Health Resources and Services Administration. City and ZIP code data: U.S. Census Bureau. Neither agency runs or endorses this site.</p>
+            <p class="maker">Made by a high school student. We’re not a clinic, and we’re not the government.</p>
+            <p>This site gives you information, not medical advice. In an emergency, call 911. Always call ahead to ask about hours and who can go.</p>
+            <p>The health center list comes from the U.S. Health Resources and Services Administration. Cities and ZIP codes come from the U.S. Census Bureau. Neither one runs or endorses this site.</p>
             <ul class="footer-links">
               <li><a href="first-visit.html">First visit</a></li>
               <li><a href="states.html">States</a></li>
@@ -173,6 +174,7 @@
       <button id="panel-toggle" class="map-btn panel-toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide the list">
         <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
       </button>
+      <button id="country" class="map-btn country" type="button">Whole country</button>
       <button id="search-here" class="map-btn search-here" type="button" hidden>Search this area</button>
     </section>
     <div id="toast" class="toast" role="status"></div>
@@ -193,8 +195,8 @@
   </dialog>
 
   <dialog id="near-dialog" class="near-dialog" aria-labelledby="near-title" aria-describedby="near-text">
-    <h2 id="near-title">See what is closest to you</h2>
-    <p id="near-text">Your browser will ask to use your location. We use it on this device to sort the list by distance. It is never sent to us or saved.</p>
+    <h2 id="near-title">See what’s closest to you</h2>
+    <p id="near-text">Your browser will ask if this site can use your location. It’s used on your device, to put the closest places first. We never get it, and it isn’t saved.</p>
     <div class="dialog-actions">
       <button id="near-cancel" class="btn" type="button">Not now</button>
       <button id="near-allow" class="btn btn-primary" type="button">Use my location</button>

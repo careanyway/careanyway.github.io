@@ -21,6 +21,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 - [ ] Log every check in `data/verification-log.csv`.
 - [ ] Add each place to `data/places.json`.
 - [ ] Run `node scripts/validate-data.js` and fix every error.
+- [ ] Try directions to three places you know. Do the routes make sense?
 - [ ] In `about.html`, change "for now every place comes from the official list".
 
 ## 2. Test with 5 real people on their phones
@@ -39,7 +40,7 @@ Work from top to bottom. Tick a box by changing `[ ]` to `[x]`.
 ## 4. Put it online
 
 - [ ] Deploy for free on GitHub Pages or Netlify, with a short, clean link.
-- [ ] Open the link on a phone and check the start page, the map, search, Near me, and the About page.
+- [ ] Open the link on a phone and check the start page, the map, search, Near me, directions, and the About page. Do it on a tablet too.
 
 ## 5. Count visits
 

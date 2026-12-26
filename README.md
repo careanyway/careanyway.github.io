@@ -1,6 +1,6 @@
 # Open Clinic Map
 
-A free website that helps people find free and low-cost health care anywhere in the United States. It works in eleven languages, with Day and Night colors, and has a guide to a first visit that you can print. It started as the Naperville Health Access Map.
+A free website that helps people find free and low-cost health care anywhere in the United States. Every place shows on one map, with directions from any address. It works in eleven languages, with Day and Night colors, and has a guide to a first visit that you can print. It started as the Naperville Health Access Map.
 
 It is plain HTML, CSS, and JavaScript. There is nothing to build, no server, no accounts, and no API keys.
 
@@ -56,12 +56,22 @@ To rename the site, change `siteName` and then search all five pages for the old
 
 The start page shows a photo of you, `images/maker.webp`. Anyone can see it once the site is online, so ask a parent or guardian first. To take it out, delete the `<img>` line inside `maker-note` in `index.html`, and delete the file. If the site was already on GitHub, old copies can stay in its history.
 
+## The map and directions
+
+- Every place in the country is on the map. `data/us/points.json` holds just the locations, so it stays small. Details load when someone opens a place.
+- Places that are close together share a circle with a number. `js/pins.js` does the grouping.
+- Directions work inside the site (`js/trip.js`). A street address goes to the free [Census Geocoder](https://geocoding.geo.census.gov/), and the route comes from [FOSSGIS](https://routing.openstreetmap.de/about.html). Both are free and need no key.
+- The FOSSGIS rules: one request a second at most, no heavy use, and keep the credit line under the route. The code follows them. If the site ever gets busy, ask them first or move to another service. Google Maps links always work as a backup.
+- Nobody's starting address is saved, and it never goes in the page link. If you change this, update the Privacy section of `about.html`.
+
 ## The start page
 
-`index.html` is a scrolling introduction. A map pin opens onto a road at night, and the light from the road turns into a line that runs through the links.
+`index.html` is a scrolling introduction. A map pin opens onto a road at night. Then every real location in the country gathers into a map made of lights, and a line runs from there through the links.
 
 - The page scrolls as normal. `js/start.js` moves the drawings to follow it. No animation library is used.
 - The line finds its own way. It passes through every element marked `data-way`, so you can add or remove a section and it will adjust.
+- The map of lights is drawn by the graphics card (`js/dots.js`), from the same `points.json` as the real map.
+- Some parts move by themselves, such as the wheel of languages. The round button in the corner stops all of it, and the choice is remembered on that device.
 - People who turn on "reduce motion" on their device get the same page without movement. So do people without JavaScript.
 - The search box comes first, so nobody has to watch an animation to find care.
 
@@ -237,6 +247,15 @@ It looks for missing fields, pins far from their ZIP code, badly written phone n
 4. Choose the `main` branch and the `/ (root)` folder, then save.
 5. The Pages screen shows your link once the site is ready.
 
+### Use your own domain with GitHub Pages
+
+Do these in order. The full guide is [on GitHub](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+
+1. In your GitHub account settings, open **Pages** and verify the domain.
+2. In the repository, open **Settings**, then **Pages**, and type the domain under **Custom domain**.
+3. Where you bought the domain, remove any records it came with. Add four A records for the bare domain: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`. Add a CNAME record for `www` that points to `YOURNAME.github.io`.
+4. Wait up to a day, then turn on **Enforce HTTPS**. "Near me" does not work without it.
+
 ### Netlify
 
 1. Sign in to [Netlify](https://www.netlify.com) and add a new site from your GitHub repository.
@@ -258,6 +277,7 @@ It looks for missing fields, pins far from their ZIP code, badly written phone n
 - Scroll the start page from top to bottom on a phone, then search from it.
 - Open `/map.html?sample=1` on a phone. Tap "Show map", drag the panel, tap a pin, and use the filters.
 - Use only the Tab, Enter, and Escape keys on a computer.
+- Press Directions, type an address, and check the route. Then press "Whole country" and open a place in another state.
 - Open the site without `?sample=1` and check that no sample places appear.
 - Search for a city, a ZIP code, and a state.
 - Open the first visit guide and print it, or save it as a PDF.
@@ -279,7 +299,9 @@ js/categories.js            Kinds of places
 js/main.js                  Runs the map page
 js/data.js                  Loads and tidies the list
 js/filters.js, js/url.js    Search, filters, and shareable links
-js/map.js                   Map and pins
+js/map.js, js/pins.js       Map, pins, and the numbered circles
+js/trip.js                  Directions
+js/dots.js                  The map of lights on the start page
 js/ui.js, js/sheet.js       The list, details, and the phone panel
 js/near.js                  Near me
 js/where.js, js/national.js City, state, and ZIP code search, and the official list
@@ -307,7 +329,7 @@ scripts/update-national-data.mjs  Gets a new copy of the official list
 
 Health center data from the U.S. Health Resources and Services Administration. City and ZIP code data from the U.S. Census Bureau. Neither agency runs or endorses this site.
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). The lettering is [Libre Franklin](https://github.com/impallari/Libre-Franklin), under the SIL Open Font License.
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Built with [Leaflet](https://leafletjs.com). Routes by [OSRM](https://project-osrm.org/) from [FOSSGIS](https://routing.openstreetmap.de/about.html). The lettering is [Libre Franklin](https://github.com/impallari/Libre-Franklin), under the SIL Open Font License.
 
 Photos from [Pexels](https://www.pexels.com/license/), cropped, the first three tinted blue: [road](https://www.pexels.com/photo/39300553/) by @ofabricio25, [neighborhood](https://www.pexels.com/photo/40146246/) by @tomfisk, [phone](https://www.pexels.com/photo/8717390/) by @cottonbro, [stethoscope](https://www.pexels.com/photo/12512669/) by @etatics-inc.
 

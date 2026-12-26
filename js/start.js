@@ -1,7 +1,8 @@
 // Runs the start page: the search box, and the scrolling scene.
 // Nothing here takes over the scroll wheel. The page scrolls as normal, and the drawings follow it.
-import { lang, rtl, t } from './i18n.js';
-import { changeLanguage } from './settings.js';
+import { createDots } from './dots.js';
+import { lang, number, rtl, t } from './i18n.js';
+import { changeLanguage, save } from './settings.js';
 import { createWhere } from './where.js';
 
 const root = document.documentElement;
@@ -36,8 +37,231 @@ export function start(config) {
   }
 
   if (root.classList.contains('motion') && !sceneFits()) root.classList.remove('motion');
-  if (root.classList.contains('motion')) animate();
-  else drawRoute();
+  const moving = root.classList.contains('motion');
+  setUpMotionButton(moving);
+  if (moving) animate(nation(), wheel());
+  else {
+    drawRoute();
+    stillNation();
+  }
+}
+
+/** Some of the drawings move by themselves, so there is always a button to stop them. */
+function setUpMotionButton(moving) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const button = $('motion');
+  button.hidden = !moving && !stoppedHere();
+  const label = moving ? t('Stop the motion') : t('Play the motion');
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  if (!moving) button.querySelector('path').setAttribute('d', 'M8 5v14l11-7z');
+  // Only there while something moves, so it never sits on top of the list of states.
+  if (moving) {
+    const near = new Set();
+    const watch = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) near[isIntersecting ? 'add' : 'delete'](target);
+      button.classList.toggle('is-away', !near.size);
+    });
+    for (const el of document.querySelectorAll('.hero, .nation, .stop-media, .tongues')) watch.observe(el);
+  }
+  button.addEventListener('click', () => {
+    save('motion', moving ? 'off' : null);
+    location.reload();
+  });
+}
+function stoppedHere() {
+  try { return localStorage.getItem('motion') === 'off'; } catch { return false; }
+}
+
+// The country, in lights ----------------------------------------------------------
+const HOME = [41.7508, -88.1535]; // Naperville, where the map began
+
+async function stillNation() {
+  const dots = await createDots($('dots')).catch(() => null);
+  if (!dots) return;
+  $('nation-stage').classList.add('has-dots');
+  const draw = () => { dots.resize(); dots.draw(); };
+  draw();
+  addEventListener('resize', draw);
+}
+
+/** The lights gather into the country, then the view falls toward one town and finds the closest place. */
+function nation() {
+  const section = $('nation');
+  const stage = $('nation-stage');
+  const count = $('nation-count');
+  const text = $('nation-text');
+  const near = $('nation-near');
+  const pin = $('nation-pin');
+  const you = $('nation-you');
+  const path = stage.querySelector('.nation-way path');
+  const total = Number(count.textContent.replace(/\D/g, ''));
+  let dots = null;
+  let goal = null;
+  let top = 0;
+  let run = 1;
+  let p = 0;
+  let onScreen = false;
+  let stopped = false;
+  let end = 1;
+  let length = 1;
+  let arrival = 1;
+
+  // Screen readers get the real number, not the counting.
+  const spoken = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: number(total) });
+  count.setAttribute('aria-hidden', 'true');
+  count.before(spoken);
+
+  function measure() {
+    top = section.getBoundingClientRect().top + scrollY;
+    run = section.offsetHeight - stage.clientHeight;
+    const [W, H] = [stage.clientWidth, stage.clientHeight];
+    let from = [W * 0.5, H * 0.56];
+    let to = [W * 0.68, H * 0.72];
+    if (dots) {
+      dots.resize();
+      from = dots.middle();
+      goal = dots.find(...HOME);
+      end = (Math.min(W, H) * 0.27) / (goal.far * dots.scale());
+      to = [from[0] + goal.way[0] * end * dots.scale(), from[1] + goal.way[1] * end * dots.scale()];
+    }
+    you.style.translate = `${from[0]}px ${from[1]}px`;
+    pin.style.translate = `${to[0]}px ${to[1]}px`;
+    const bend = (to[0] - from[0]) * 0.5;
+    // First to the pin, then on down the page, where the next drawing takes over the line.
+    const there = `M${from}C${from[0] + bend} ${from[1]} ${to[0] - bend} ${to[1]} ${to}`;
+    path.setAttribute('d', there);
+    arrival = path.getTotalLength();
+    path.setAttribute('d', `${there}V${H + 6}`);
+    length = path.getTotalLength();
+    path.style.strokeDasharray = `${length} ${length}`;
+    return to[0];
+  }
+
+  function draw(y) {
+    p = (y - top) / run;
+    count.textContent = number(Math.round(total * smooth(between(p, -0.1, 0.34))));
+    text.style.opacity = between(p, -0.14, -0.02) * (1 - between(p, 0.5, 0.58));
+    near.classList.toggle('is-on', p > 0.76);
+    you.classList.toggle('is-on', p > 0.72);
+    pin.classList.toggle('is-on', p > 0.89);
+    path.style.strokeDashoffset = length - arrival * smooth(between(p, 0.79, 0.91)) - (length - arrival) * between(p, 0.94, 1);
+  }
+
+  let shown = 0;
+  function frame(now) {
+    if (stopped || !onScreen) return;
+    requestAnimationFrame(frame);
+    if (!dots || document.hidden) return;
+    shown += (p - shown) * 0.14;
+    const zoom = end ** smooth(between(shown, 0.52, 0.86));
+    const share = end > 1 ? (1 - 1 / zoom) / (1 - 1 / end) : 0;
+    dots.draw({ gather: between(shown, -0.22, 0.36), zoom, cam: goal.at.map((v) => v * share), time: now / 1000 });
+  }
+  const watch = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === onScreen) return;
+    onScreen = entry.isIntersecting;
+    if (onScreen) { shown = p; requestAnimationFrame(frame); }
+  });
+
+  const load = () => createDots($('dots')).then((made) => {
+    if (!made || made.still || stopped) { made?.resize(); made?.draw(); return; }
+    dots = made;
+    api.onReady();
+    watch.observe(stage);
+  }).catch((error) => console.warn(error));
+  // Only when someone scrolls this way, so the first screen has nothing to wait for.
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby.disconnect();
+    load();
+  }, { rootMargin: '160% 0px' });
+  nearby.observe(section);
+
+  const api = {
+    measure, draw,
+    onReady: measure,
+    get bottom() { return top + section.offsetHeight; },
+    stop() {
+      stopped = true;
+      watch.disconnect();
+      count.textContent = number(total);
+      for (const el of [text, pin, you, path]) el.removeAttribute('style');
+      if (dots) { stage.classList.add('has-dots'); dots.resize(); dots.draw(); }
+    },
+  };
+  return api;
+}
+
+// The language wheel --------------------------------------------------------------
+/** Turns by itself. It waits while someone points at it, touches it, or reaches it by keyboard. */
+function wheel() {
+  const section = $('tongues');
+  const box = section.querySelector('.tongue-wheel');
+  const items = [...box.querySelectorAll('li')];
+  const says = [...section.querySelectorAll('.says p')];
+  const step = 360 / items.length;
+  let angle = 0;
+  let goal = null; // where the keyboard wants it
+  let held = false;
+  let front = -1;
+  let last = 0;
+  let running = false;
+  let stopped = false;
+  let radius = 0;
+
+  const measure = () => { radius = items[0].offsetHeight / 2 / Math.tan(Math.PI / items.length); };
+  function place() {
+    items.forEach((li, i) => {
+      const turn = (((i * step - angle) % 360) + 540) % 360 - 180;
+      const facing = Math.cos((turn * Math.PI) / 180);
+      li.style.transform = `translateZ(${-radius}px) rotateX(${-turn}deg) translateZ(${radius}px)`;
+      li.style.opacity = 0.58 * between(facing, 0.45, 0.68) + 0.42 * between(facing, 0.84, 0.99);
+      li.style.pointerEvents = facing > 0.45 ? '' : 'none'; // still there for the keyboard, which turns the wheel to it
+    });
+    const now = Math.round((((angle % 360) + 360) % 360) / step) % items.length;
+    if (now === front) return;
+    front = now;
+    items.forEach((li, i) => li.classList.toggle('is-front', i === front));
+    says.forEach((p, i) => p.classList.toggle('is-on', i === front));
+  }
+  function frame(now) {
+    if (!running || stopped) return;
+    requestAnimationFrame(frame);
+    const passed = Math.min(60, now - last);
+    last = now;
+    if (goal !== null) angle += ((((goal - angle) % 360) + 540) % 360 - 180) * 0.2;
+    else if (!held) {
+      // Rests a moment on each language, then rolls on to the next.
+      const into = ((((angle % step) + step) % step) / step);
+      angle += passed * 0.001 * step * (0.18 + 2.1 * Math.sin(Math.PI * into) ** 2);
+    }
+    place();
+  }
+
+  box.addEventListener('pointerenter', () => { held = true; });
+  box.addEventListener('pointerleave', () => { held = false; });
+  box.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible')) goal = items.indexOf(event.target.closest('li')) * step;
+  });
+  box.addEventListener('focusout', () => { goal = null; });
+  const watch = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === running) return;
+    running = entry.isIntersecting;
+    if (running) { last = performance.now(); measure(); requestAnimationFrame(frame); }
+  });
+  measure();
+  angle = Math.max(0, items.findIndex((li) => li.querySelector('button').dataset.lang === lang)) * step;
+  place();
+  watch.observe(section);
+  return {
+    measure,
+    stop() {
+      stopped = true;
+      watch.disconnect();
+      for (const li of items) li.removeAttribute('style');
+    },
+  };
 }
 
 /** The opening scene fills one screen. With very large text, or a phone held sideways, it would cut things off. */
@@ -117,20 +341,20 @@ const pinPath = (x, y, s) => {
   const tip = y + PIN.below * s;
   return `path("M${x} ${tip}C${x} ${tip} ${x - w} ${y + 8 * s} ${x - w} ${y}A${w} ${w} 0 0 1 ${x + w} ${y}C${x + w} ${y + 8 * s} ${x} ${tip} ${x} ${tip}Z")`;
 };
-const PHOTO = { ratio: 2668 / 1500, focus: [0.4, 0.38], exit: 0.845 }; // where the light is, and where the road leaves the picture
+const PHOTO = { ratio: 2668 / 1500, focus: [0.4, 0.38] }; // where the light is
 
-function animate() {
+function animate(land, tongues) {
   const hero = $('hero');
   const stage = $('stage');
   const windowEl = $('window');
-  const photo = windowEl.querySelector('img');
+  const photo = $('photo');
+  const traffic = photo.querySelector('.traffic');
+  const ping = $('ping');
   const promise = $('promise');
   const journey = $('journey');
   const dot = $('route-dot');
   const words = splitWords($('promise-text'));
   const wall = [...document.querySelectorAll('.wall-list a')];
-  const tongues = $('tongues');
-  const row = tongues.querySelector('ul');
   const drift = [...document.querySelectorAll('.stop-media img')];
 
   let size;
@@ -155,7 +379,10 @@ function animate() {
       full: (Math.hypot(W, H) / 2 / PIN.r) * 1.04,
     };
     photo.style.width = `${photoW}px`;
-    drawRoute(size.W - photoW + photoW * PHOTO.exit);
+    traffic.style.scale = photoW / 1500;
+    ping.style.translate = `${size.x}px ${size.y + PIN.below * scale}px`;
+    tongues.measure();
+    drawRoute(land.measure());
     for (const path of route.paths) path.style.strokeDasharray = `${route.total} ${route.total}`;
   }
 
@@ -184,6 +411,7 @@ function animate() {
     photo.style.transform = `translate(${px}px, ${py}px)`;
     windowEl.style.setProperty('--shade', (0.45 * between(p, 0.3, 0.45) * (1 - between(p, 0.86, 1))).toFixed(3));
 
+    ping.classList.toggle('is-on', p < 0.03);
     promise.classList.toggle('is-on', p > 0.38);
     promise.classList.toggle('is-read', p > 0.72);
     promise.style.transform = `translateY(${mix(40, -24, between(p, 0.38, 1))}px)`;
@@ -213,12 +441,6 @@ function animate() {
       wall.forEach((a, i) => a.style.setProperty('--lit', i < lit ? 1 : 0));
     } else if (w.bottom <= 0) for (const a of wall) a.style.setProperty('--lit', 1);
 
-    const r = tongues.getBoundingClientRect();
-    if (r.top < view && r.bottom > 0 && !row.querySelector(':focus-visible')) { // stays put for people using a keyboard
-      const extra = row.scrollWidth - innerWidth;
-      const pass = between(view - r.top, r.height * 0.6, view + r.height * 0.4);
-      row.style.transform = `translateX(${(rtl ? 1 : -1) * extra * pass}px)`;
-    }
     return along === target;
   }
 
@@ -235,6 +457,7 @@ function animate() {
     opening = 1 - (1 - clamp((now - born) / 900)) ** 4;
     const p = clamp((shown - size.heroTop) / size.run);
     if (shown < size.heroTop + hero.offsetHeight + 50) drawHero(p);
+    if (shown < land.bottom + 50) land.draw(shown);
     const settled = drawJourney(shown);
     if (shown !== scrollY || !settled || opening < 1) wake();
   }
@@ -253,7 +476,10 @@ function animate() {
   function stop() {
     stopped = true;
     root.classList.remove('motion');
-    for (const el of [windowEl, photo, promise, $('hero-text'), row, ...drift]) el.removeAttribute('style');
+    land.stop();
+    tongues.stop();
+    $('motion').hidden = true;
+    for (const el of [windowEl, photo, promise, $('hero-text'), ping, traffic, ...drift]) el.removeAttribute('style');
     for (const path of route.paths) path.removeAttribute('style');
     for (const el of [...words, ...wall]) el.style.removeProperty('--lit');
     dot.style.visibility = 'hidden';
@@ -268,6 +494,7 @@ function animate() {
   };
   measure();
   windowEl.classList.add('is-ready');
+  land.onReady = () => { measure(); wake(); };
   addEventListener('scroll', wake, { passive: true });
   const sizes = new ResizeObserver(resized);
   for (const el of [journey, stage, $('hero-text')]) sizes.observe(el);
@@ -277,11 +504,6 @@ function animate() {
   promise.addEventListener('focusin', () => {
     const p = (scrollY - size.heroTop) / size.run;
     if (p < 0.74 || p > 1) scrollTo({ top: size.heroTop + size.run * 0.85 });
-  });
-  row.addEventListener('focusin', (event) => {
-    if (!event.target.matches(':focus-visible')) return;
-    row.style.transform = 'none';
-    event.target.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
   wake();
 }

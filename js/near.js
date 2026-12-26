@@ -12,9 +12,9 @@ export function milesBetween([lat1, lng1], [lat2, lng2]) {
 }
 
 const MESSAGES = {
-  1: t('Location is turned off for this site. You can turn it on in your browser settings, or search by city or ZIP code.'),
-  2: t('We could not find your location. Please try again, or search by city or ZIP code.'),
-  3: t('Finding your location took too long. Please try again, or search by city or ZIP code.'),
+  1: t('Location is off for this site. Turn it on in your browser settings, or just type your city or ZIP code.'),
+  2: t('We couldn’t find where you are. Try again, or type your city or ZIP code.'),
+  3: t('Finding you took too long. Try again, or type your city or ZIP code.'),
 };
 
 /** Resolves to [lat, lng], or rejects with an Error whose message is ready to show. */

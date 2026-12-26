@@ -115,7 +115,10 @@ export function createSheet({ layout, sheet, handle, head, scroller, cover, onCh
     if (snap === 'peek') set('half');
   });
 
-  const watch = new ResizeObserver(() => { if (!drag) setHeight(heights()[snap]); });
+  const watch = new ResizeObserver(() => {
+    layout.style.setProperty('--cover-h', `${cover.offsetHeight}px`);
+    if (!drag) setHeight(heights()[snap]);
+  });
   watch.observe(layout);
   watch.observe(cover);
   set('full');

@@ -1,7 +1,7 @@
 // The language menu and the sun and moon button. Each choice is saved only on this device.
 import { lang, t } from './i18n.js';
 
-function save(key, value) {
+export function save(key, value) {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);

@@ -17,11 +17,11 @@ export async function start() {
         h('span', { class: 'state-count' }, number(s.count))))));
     fill('states', states.filter((s) => !TERRITORIES.has(s.code)));
     fill('territories', states.filter((s) => TERRITORIES.has(s.code)));
-    status.textContent = t('{n} health center locations, from the government list dated {date}.', { n: number(total), date: formatDate(parseDate(date)) });
+    status.textContent = t('{n} health center locations, from the government’s list of {date}.', { n: number(total), date: formatDate(parseDate(date)) });
     document.getElementById('state-lists').hidden = false;
   } catch (error) {
     console.warn(error);
-    status.textContent = t('We couldn’t load the list of states. Please refresh or try again later.');
+    status.textContent = t('We couldn’t load the states. Try refreshing the page, or come back later.');
   }
   document.getElementById('states-after').hidden = false;
 }

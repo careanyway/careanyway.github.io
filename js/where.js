@@ -62,8 +62,8 @@ export function createWhere({ input, popup, list, message, clear, onPick }) {
     onPick(item);
   }
 
-  const notFound = (text) => t('No city, state, or ZIP code matches “{text}”. Check the spelling, or try a ZIP code.', { text });
-  const FAILED = t('Search could not load. Check your connection and try again.');
+  const notFound = (text) => t('We can’t find a city, state, or ZIP code called “{text}”. Check the spelling, or try a ZIP code.', { text });
+  const FAILED = t('Search won’t load. Check your connection and try again.');
 
   async function update() {
     const mine = ++turn;
