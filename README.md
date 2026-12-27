@@ -106,7 +106,7 @@ The script prints how many places it kept and why it left others out. It leaves 
 
 The words on the site are in English in the code. Each file in `data/lang/` holds one translation, with the English phrase on the left and the translation on the right.
 
-**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** The site shows a note until you remove it: when a language has been checked, tell people so by removing the `translation-note` lines from `index.html`, `map.html`, `first-visit.html`, and `states.html`. Those lines cover all languages at once, so wait until every language is checked.
+**The translations were made with an AI tool. Ask a fluent speaker to check each file before you rely on it.** Relatives who are fluent in Spanish, Hindi, and Urdu read those three in December 2026. Every other language shows a note that nobody has checked it. When another one has been read, add its code to `CHECKED` in `js/i18n.js` and update "About the translations" in `about.html`. If you change the English words later, ask someone to read the new translations too.
 
 If you change any English words on the site, run this to see what needs translating again:
 

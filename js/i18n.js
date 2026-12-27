@@ -2,6 +2,8 @@
 // A missing translation falls back to English. Check for gaps with: node scripts/check-translations.mjs
 const root = document.documentElement;
 export const lang = root.lang.split('-')[0];
+/** Languages a fluent speaker has read and approved. The others show a note that nobody has checked them yet. */
+const CHECKED = ['es', 'hi', 'ur'];
 const locale = { // -latn keeps the digits 0 to 9, so numbers match phones and signs
   en: 'en-US', es: 'es-US', zh: 'zh-Hans', vi: 'vi', pl: 'pl', tl: 'fil', ja: 'ja', ru: 'ru',
   ar: 'ar-u-nu-latn-ca-gregory', hi: 'hi-u-nu-latn', ur: 'ur-u-nu-latn-ca-gregory',
@@ -46,7 +48,9 @@ function translatePage() {
       if (text) el.setAttribute(name, text);
     }
   }
-  for (const note of document.querySelectorAll('.translation-note')) note.hidden = false;
+  for (const note of document.querySelectorAll('.translation-note')) {
+    note.hidden = CHECKED.includes(lang) && !('englishOnly' in note.dataset);
+  }
 }
 
 export async function loadLanguage() {
