@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "IL-H80-005384",
+    "new_patients": "yes",
+    "wait_days": 7,
+    "walk_ins": "no",
+    "hours": "Monday to Thursday, 8 am to 7 pm. Friday, 8 am to 5 pm. Closed Saturday and Sunday.",
+    "who_qualifies": "Everyone can go.",
+    "cost_info": "Sliding fee based on income. Call to ask what you would pay.",
+    "languages": ["English", "Spanish", "Interpreter services"],
+    "website": "https://www.achn.net/locations/location-pages/access-addison-family-health-center/",
+    "last_verified": "2026-12-29",
+    "verified_by": "phone"
+  }
+]
